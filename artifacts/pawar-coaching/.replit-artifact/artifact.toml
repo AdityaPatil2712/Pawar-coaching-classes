@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Pawar Coaching Classes"
+version = "1.0.0"
+id = "artifacts/pawar-coaching"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23032
+
+[services.development]
+run = "pnpm --filter @workspace/pawar-coaching run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pawar-coaching", "run", "build" ]
+publicDir = "artifacts/pawar-coaching/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23032"
+BASE_PATH = "/"

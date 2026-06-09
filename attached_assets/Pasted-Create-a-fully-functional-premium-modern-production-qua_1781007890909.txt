@@ -1,0 +1,312 @@
+Create a fully functional, premium, modern, production-quality coaching institute website for Pawar Coaching Classes located near Ashok Stambh, Nashik, Maharashtra, India.
+
+This is not a school project website. This website must look like it was designed by a top-tier web design agency charging ₹1,00,000+ for educational websites.
+
+Primary Goal
+
+The website is being built as a portfolio/sample website to demonstrate web design and development capabilities to coaching institute owners.
+
+Therefore:
+
+The website must immediately impress coaching class owners.
+It should look trustworthy, premium, modern, and conversion-focused.
+Every section should feel professionally designed.
+The website must be fully responsive for desktop, tablet, and mobile.
+Use modern animations, smooth scrolling, premium spacing, clean typography, and high-end UI/UX principles.
+Coaching Information
+
+Institute Name:
+Pawar Coaching Classes
+
+Location:
+Near Ashok Stambh, Nashik
+
+Courses Offered:
+
+Class 8th
+Class 9th
+Class 10th
+Class 11th Science
+Class 12th Science
+JEE Preparation
+MHT-CET Preparation
+NEET Preparation
+Design Requirements
+
+Create a premium design similar in quality to:
+
+Allen
+Aakash
+PW
+Unacademy
+FIITJEE
+
+But do NOT copy any brand.
+
+Use:
+
+Modern educational theme
+White background
+Dark blue primary color
+Orange accent color
+Glassmorphism cards
+Smooth hover effects
+Subtle shadows
+Professional icons
+High-quality educational imagery
+
+The website should feel:
+
+Premium
+Academic
+Trustworthy
+Modern
+Results-oriented
+Website Sections
+1. Premium Hero Section
+
+Large headline:
+
+"Building Future Toppers Since Day One"
+
+Subheadline:
+
+"Pawar Coaching Classes provides expert guidance for School Boards, JEE, CET and NEET aspirants in Nashik."
+
+Buttons:
+
+Enroll Now
+Explore Courses
+
+Add:
+
+Animated statistics
+Hero illustration
+Floating achievement cards
+2. Trust Indicators
+
+Display:
+
+500+ Students Trained
+95% Success Rate
+Expert Faculty
+Personalized Mentorship
+
+Animated counters.
+
+3. About Institute
+
+Professional section explaining:
+
+Vision
+Mission
+Student-focused teaching
+Small batch sizes
+Regular tests
+Parent communication
+
+Add attractive layout.
+
+4. Courses Section
+
+Create beautiful cards for:
+
+Foundation
+8th
+9th
+10th
+Higher Secondary
+11th Science
+12th Science
+Competitive Exams
+JEE
+CET
+NEET
+
+Each card should have:
+
+Icon
+Description
+Features
+Learn More button
+5. Why Choose Us
+
+Premium icon cards:
+
+Experienced Faculty
+Weekly Tests
+Doubt Solving
+Performance Tracking
+Parent Updates
+Career Guidance
+Study Material
+Scholarship Exams
+6. Results Section
+
+Create a topper showcase.
+
+Include:
+
+Student photo placeholders
+Student name placeholders
+Percentage/Score placeholders
+
+Add animated result cards.
+
+7. Faculty Section
+
+Professional teacher cards with:
+
+Photo placeholder
+Name
+Subject
+Experience
+
+Premium hover effects.
+
+8. Testimonials
+
+Create slider/carousel testimonials.
+
+Display:
+
+Parent reviews
+Student reviews
+
+Use premium card design.
+
+9. Features Section
+
+Highlight:
+
+Smart Classrooms
+Regular Practice Papers
+Digital Learning Support
+Career Counseling
+Competitive Exam Guidance
+Personal Mentorship
+10. Gallery
+
+Create modern masonry gallery.
+
+Include placeholders for:
+
+Classroom Photos
+Seminar Photos
+Student Activities
+Results Day
+
+Use lightbox functionality.
+
+11. Admission Process
+
+Beautiful step-by-step timeline:
+
+Inquiry
+Counseling
+Admission
+Batch Allocation
+Learning Begins
+12. FAQ Section
+
+Interactive accordion.
+
+Questions about:
+
+Fees
+Batches
+JEE
+CET
+NEET
+Demo Lectures
+13. Contact Section
+
+Include:
+
+Contact Form
+Phone
+Email
+Address
+
+Add Google Maps integration placeholder.
+
+Location:
+
+Near Ashok Stambh, Nashik.
+
+14. Footer
+
+Include:
+
+Quick Links
+Courses
+Contact Information
+Social Media Icons
+Copyright
+Advanced Features
+
+Implement:
+
+Smooth scrolling
+Scroll animations
+Reveal effects
+Loading animation
+Mobile navigation menu
+Sticky navbar
+Back-to-top button
+Modern transitions
+Interactive hover effects
+Lead Generation Features
+
+Create working forms:
+
+Demo Lecture Form
+
+Fields:
+
+Name
+Phone
+Class
+Course
+Admission Inquiry Form
+
+Fields:
+
+Name
+Phone
+Email
+Course
+
+Validate all forms.
+
+Show success message after submission.
+
+SEO Requirements
+
+Generate:
+
+SEO optimized title
+Meta description
+Open Graph tags
+Proper headings
+Structured content
+
+Target Keywords:
+
+Coaching Classes in Nashik
+JEE Coaching Nashik
+NEET Coaching Nashik
+CET Coaching Nashik
+Best Coaching Classes Near Ashok Stambh
+Performance Requirements
+Fast loading
+Mobile-first
+Responsive
+Accessibility compliant
+Optimized images
+Modern code structure
+Final Requirement
+
+The final website must look like a real coaching institute website ready for deployment and capable of impressing coaching institute owners during sales demonstrations. It should feel like a premium educational brand worth ₹50,000–₹1,00,000 in design value rather than a template-based website.
+
+Use professional dummy content, premium layouts, modern animations, and realistic educational branding throughout the website.
