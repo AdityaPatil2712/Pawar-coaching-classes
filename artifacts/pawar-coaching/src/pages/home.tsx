@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "wouter";
 import { 
   BookOpen, GraduationCap, Users, Trophy, Target, CheckCircle2, ArrowRight,
   Menu, X, ChevronRight, Phone, Mail, MapPin, Clock, Facebook, Instagram, Twitter, Youtube,
   Quote, Star, ChevronUp, CheckCircle, Lightbulb, TrendingUp, ShieldCheck, Map,
-  PlayCircle, Medal, HeartHandshake, Sparkles, BookMarked, Download, Search, Maximize2
+  PlayCircle, Medal, HeartHandshake, Sparkles, BookMarked, Maximize2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ const staggerContainer = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const TopperCard = ({ name, score, exam, initials, year, color }: { name: string, score: string, exam: string, initials: string, year: string, color: string }) => (
+const TopperCard = ({ name, score, exam, initials, year, color }: { name: string; score: string; exam: string; initials: string; year: string; color: string }) => (
   <motion.div variants={fadeUp} className="bg-white rounded-3xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center relative overflow-hidden group">
     <div className={`absolute top-0 w-full h-24 ${color} opacity-10`}></div>
     <div className={`w-20 h-20 rounded-full ${color} flex items-center justify-center text-white font-display font-bold text-2xl shadow-lg mb-4 z-10 border-4 border-white`}>
@@ -39,10 +40,24 @@ const TopperCard = ({ name, score, exam, initials, year, color }: { name: string
   </motion.div>
 );
 
-const FacultyCard = ({ name, subject, exp, initials, color }: { name: string, subject: string, exp: string, initials: string, color: string }) => (
-  <motion.div variants={fadeUp} className="bg-white rounded-3xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center group hover:-translate-y-2 transition-transform duration-300">
-    <div className={`w-24 h-24 rounded-full ${color} flex items-center justify-center text-white font-display font-bold text-3xl shadow-lg mb-4 border-4 border-white ring-4 ring-gray-50 group-hover:scale-110 transition-transform duration-300`}>
-      {initials}
+const FacultyCard = ({ name, subject, exp, image, color }: { name: string; subject: string; exp: string; image: string; color: string }) => (
+  <motion.div variants={fadeUp} className="bg-white rounded-3xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center group hover:-translate-y-2 transition-transform duration-300 overflow-hidden">
+    <div className="relative w-24 h-24 rounded-full mb-4 border-4 border-white ring-4 ring-gray-100 shadow-lg overflow-hidden group-hover:scale-110 transition-transform duration-300">
+      <img
+        src={image}
+        alt={name}
+        className="w-full h-full object-cover"
+        loading="lazy"
+        onError={(e) => {
+          const el = e.currentTarget as HTMLImageElement;
+          el.style.display = "none";
+          const parent = el.parentElement;
+          if (parent) {
+            parent.classList.add(color, "flex", "items-center", "justify-center");
+            parent.innerHTML = `<span class="text-white font-bold text-3xl">${name.split(" ").map((n: string) => n[0]).join("")}</span>`;
+          }
+        }}
+      />
     </div>
     <h4 className="text-xl font-display font-bold text-primary mb-1">{name}</h4>
     <div className="text-secondary font-semibold text-sm mb-3">{subject} Expert</div>
@@ -53,16 +68,31 @@ const FacultyCard = ({ name, subject, exp, initials, color }: { name: string, su
   </motion.div>
 );
 
-const GalleryImage = ({ category, title, color }: { category: string, title: string, color: string }) => (
+const GalleryImage = ({ category, title, image, color }: { category: string; title: string; image: string; color: string }) => (
   <motion.div variants={fadeUp} className="relative group rounded-3xl overflow-hidden aspect-[4/3] cursor-pointer">
-    <div className={`absolute inset-0 ${color} flex items-center justify-center p-6 text-center transition-transform duration-500 group-hover:scale-105`}>
-      <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '16px 16px' }}></div>
-      <div className="relative z-10">
-        <div className="w-12 h-12 rounded-full bg-white/20 mx-auto flex items-center justify-center text-white mb-3 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 -translate-y-4 group-hover:translate-y-0">
-          <Maximize2 className="w-5 h-5" />
-        </div>
-        <h4 className="text-white font-display font-bold text-xl">{title}</h4>
+    <img
+      src={image}
+      alt={title}
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      loading="lazy"
+      onError={(e) => {
+        const el = e.currentTarget as HTMLImageElement;
+        el.style.display = "none";
+        const parent = el.parentElement;
+        if (parent) {
+          const fallback = document.createElement("div");
+          fallback.className = `absolute inset-0 ${color} flex items-center justify-center`;
+          fallback.innerHTML = `<span class="text-white font-bold text-xl">${title}</span>`;
+          parent.appendChild(fallback);
+        }
+      }}
+    />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:opacity-90" />
+    <div className="absolute inset-0 flex flex-col items-center justify-end p-6 text-center">
+      <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white mb-3 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 -translate-y-4 group-hover:translate-y-0">
+        <Maximize2 className="w-5 h-5" />
       </div>
+      <h4 className="text-white font-display font-bold text-xl drop-shadow-md">{title}</h4>
     </div>
     <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-primary text-xs font-bold px-3 py-1.5 rounded-full">
       {category}
@@ -74,7 +104,13 @@ export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
-  
+  const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const [inquirySubmitted, setInquirySubmitted] = useState(false);
+  const [demoName, setDemoName] = useState("");
+  const [demoPhone, setDemoPhone] = useState("");
+  const [inquiryName, setInquiryName] = useState("");
+  const [inquiryPhone, setInquiryPhone] = useState("");
+
   const [emblaRef] = useEmblaCarousel({ loop: true, align: "center" });
 
   useEffect(() => {
@@ -96,6 +132,18 @@ export default function Home() {
     { name: "Gallery", href: "#gallery" },
     { name: "Contact", href: "#contact" },
   ];
+
+  const handleDemoSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!demoName.trim() || !demoPhone.trim()) return;
+    setDemoSubmitted(true);
+  };
+
+  const handleInquirySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inquiryName.trim() || !inquiryPhone.trim()) return;
+    setInquirySubmitted(true);
+  };
 
   return (
     <div className="min-h-screen bg-background font-sans overflow-hidden">
@@ -131,11 +179,11 @@ export default function Home() {
 
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 20 }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed inset-0 z-[60] bg-white flex flex-col p-6"
           >
             <div className="flex justify-end mb-8">
@@ -145,9 +193,9 @@ export default function Home() {
             </div>
             <nav className="flex flex-col gap-6 text-center mt-10">
               {navLinks.map((link) => (
-                <a 
-                  key={link.name} 
-                  href={link.href} 
+                <a
+                  key={link.name}
+                  href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-2xl font-display font-bold text-primary hover:text-secondary transition-colors"
                 >
@@ -188,41 +236,41 @@ export default function Home() {
                   <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-white rounded-full px-8 h-14 text-base font-bold shadow-xl shadow-secondary/30 group">
                     Enroll Now <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
-                  <Button size="lg" variant="outline" className="rounded-full px-8 h-14 text-base font-bold border-2 border-primary/20 hover:border-primary hover:bg-white text-primary">
-                    Explore Courses
-                  </Button>
+                  <a href="#courses">
+                    <Button size="lg" variant="outline" className="rounded-full px-8 h-14 text-base font-bold border-2 border-primary/20 hover:border-primary hover:bg-white text-primary w-full">
+                      Explore Courses
+                    </Button>
+                  </a>
                 </motion.div>
               </motion.div>
               
               <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.2 }} className="relative h-[450px] md:h-[600px] w-full mt-10 md:mt-0">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary to-blue-950 rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col items-center justify-center border-4 border-white">
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
-                  
-                  <div className="relative z-10 flex flex-col items-center justify-center p-8 text-center">
-                    <div className="w-24 h-24 bg-white/10 rounded-full flex items-center justify-center mb-6 backdrop-blur-md border border-white/20">
-                      <Trophy className="w-12 h-12 text-secondary" />
+                <div className="absolute inset-0 rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-white">
+                  <img
+                    src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=700&fit=crop&auto=format"
+                    alt="Students in classroom at Pawar Coaching Classes"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-primary/10 to-transparent" />
+                  <div className="absolute bottom-8 left-8 right-8">
+                    <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-center">
+                      <p className="text-white font-display font-bold text-xl">Aim High. Achieve Higher.</p>
                     </div>
-                    <h2 className="font-display font-bold text-4xl md:text-5xl text-white mb-3">Aim High.</h2>
-                    <p className="text-white/80 font-medium text-xl md:text-2xl">Achieve Higher.</p>
                   </div>
-
-                  {/* Abstract elements */}
-                  <div className="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/40 to-transparent"></div>
-                  <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-secondary/30 rounded-full blur-3xl"></div>
                 </div>
                 
                 {/* Floating Stats Cards */}
-                <motion.div animate={{ y: [0, -15, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-4 md:-left-12 top-24 glass-card rounded-2xl p-4 shadow-xl flex items-center gap-4 border border-white">
+                <motion.div animate={{ y: [0, -15, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-4 md:-left-12 top-24 glass-card rounded-2xl p-4 shadow-xl flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
                   <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
                     <Users className="w-6 h-6" />
                   </div>
                   <div>
-                    <div className="font-bold text-2xl text-primary font-display">500+</div>
+                    <div className="font-bold text-2xl text-primary font-display">5000+</div>
                     <div className="text-xs font-bold text-primary/60 uppercase tracking-wide">Students</div>
                   </div>
                 </motion.div>
                 
-                <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute -right-4 md:-right-8 bottom-32 glass-card rounded-2xl p-4 shadow-xl flex items-center gap-4 border border-white">
+                <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute -right-4 md:-right-8 bottom-32 glass-card rounded-2xl p-4 shadow-xl flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
                   <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
@@ -242,7 +290,7 @@ export default function Home() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-gray-100">
               {[
                 { number: "10+", label: "Years Experience" },
-                { number: "500+", label: "Students Mentored" },
+                { number: "5000+", label: "Students Mentored" },
                 { number: "95%", label: "Board Success Rate" },
                 { number: "25+", label: "Expert Faculty" },
               ].map((stat, i) => (
@@ -260,18 +308,13 @@ export default function Home() {
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid md:grid-cols-2 gap-16 items-center">
               <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative">
-                <div className="aspect-square rounded-[3rem] bg-slate-100 overflow-hidden relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-secondary/10"></div>
-                  <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-2 p-2">
-                    <div className="bg-primary/5 rounded-tl-[2.5rem] rounded-br-2xl"></div>
-                    <div className="bg-secondary/10 rounded-tr-[2.5rem] rounded-bl-2xl"></div>
-                    <div className="bg-secondary/10 rounded-bl-[2.5rem] rounded-tr-2xl"></div>
-                    <div className="bg-primary/5 rounded-br-[2.5rem] rounded-tl-2xl flex items-center justify-center">
-                      <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg">
-                        <BookOpen className="w-8 h-8 text-primary" />
-                      </div>
-                    </div>
-                  </div>
+                <div className="aspect-square rounded-[3rem] overflow-hidden relative shadow-2xl">
+                  <img
+                    src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700&h=700&fit=crop&auto=format"
+                    alt="Classroom at Pawar Coaching Classes Nashik"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
                 </div>
                 <div className="absolute -bottom-8 -right-8 bg-white p-6 rounded-3xl shadow-xl border border-gray-100 max-w-xs">
                   <Quote className="w-8 h-8 text-secondary/40 mb-3" />
@@ -316,10 +359,9 @@ export default function Home() {
 
         {/* COURSES SECTION */}
         <section id="courses" className="py-24 bg-slate-50 relative overflow-hidden">
-          {/* Decorative wave at top */}
           <div className="absolute top-0 left-0 w-full overflow-hidden leading-none rotate-180 text-white">
             <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-[calc(100%+1.3px)] h-[50px] relative block">
-                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" className="fill-current"></path>
+              <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" className="fill-current"></path>
             </svg>
           </div>
           <div className="container mx-auto px-4 md:px-6 pt-12 relative z-10">
@@ -338,6 +380,7 @@ export default function Home() {
             <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
+                  slug: "foundation",
                   title: "Foundation Board",
                   subtitle: "8th, 9th & 10th Standard",
                   icon: <BookOpen className="w-8 h-8 text-white" />,
@@ -346,6 +389,7 @@ export default function Home() {
                   description: "Building a strong academic foundation is critical. We focus on clarity of concepts and exam readiness."
                 },
                 {
+                  slug: "higher-secondary",
                   title: "Higher Secondary",
                   subtitle: "11th & 12th Science",
                   icon: <GraduationCap className="w-8 h-8 text-white" />,
@@ -354,6 +398,7 @@ export default function Home() {
                   description: "Intensive coaching for junior college students aiming for top scores in their board examinations."
                 },
                 {
+                  slug: "competitive",
                   title: "Competitive Exams",
                   subtitle: "JEE / NEET / MHT-CET",
                   icon: <Target className="w-8 h-8 text-white" />,
@@ -362,7 +407,7 @@ export default function Home() {
                   description: "Rigorous preparation for engineering and medical entrance exams with specialized test series."
                 }
               ].map((course, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-white rounded-3xl p-8 shadow-xl shadow-gray-200/50 border border-gray-100 hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden group">
+                <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-white rounded-3xl p-8 shadow-xl shadow-gray-200/50 border border-gray-100 hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden group flex flex-col">
                   <div className={`absolute top-0 right-0 w-32 h-32 ${course.color} rounded-bl-[100px] opacity-10 transition-transform group-hover:scale-110`}></div>
                   
                   <div className={`w-16 h-16 rounded-2xl ${course.color} flex items-center justify-center mb-8 shadow-lg`}>
@@ -372,7 +417,7 @@ export default function Home() {
                   <h3 className="text-2xl font-display font-bold text-primary mb-1">{course.title}</h3>
                   <div className="text-secondary font-bold mb-4">{course.subtitle}</div>
                   
-                  <p className="text-muted-foreground mb-8 text-sm leading-relaxed">
+                  <p className="text-muted-foreground mb-8 text-sm leading-relaxed flex-grow">
                     {course.description}
                   </p>
                   
@@ -387,17 +432,18 @@ export default function Home() {
                     ))}
                   </ul>
                   
-                  <Button variant="outline" className="w-full rounded-xl py-6 border-2 hover:bg-primary hover:text-white hover:border-primary transition-colors font-bold">
-                    Learn More
-                  </Button>
+                  <Link href={`/courses/${course.slug}`}>
+                    <Button variant="outline" className="w-full rounded-xl py-6 border-2 hover:bg-primary hover:text-white hover:border-primary transition-colors font-bold">
+                      Learn More <ChevronRight className="ml-1 w-4 h-4" />
+                    </Button>
+                  </Link>
                 </motion.div>
               ))}
             </div>
           </div>
-          {/* Decorative wave at bottom */}
           <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none text-primary">
             <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-[calc(100%+1.3px)] h-[50px] relative block">
-                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" className="fill-current"></path>
+              <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" className="fill-current"></path>
             </svg>
           </div>
         </section>
@@ -461,17 +507,17 @@ export default function Home() {
               </Button>
             </div>
 
-            <motion.div 
+            <motion.div
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
               variants={staggerContainer}
               className="grid md:grid-cols-4 gap-6"
             >
-              <TopperCard name="Rohan Patil" score="98.5%" exam="12th Science" initials="RP" year="2023" color="bg-blue-600" />
-              <TopperCard name="Sneha Deshmukh" score="99.2 PR" exam="JEE Main" initials="SD" year="2023" color="bg-indigo-600" />
-              <TopperCard name="Aryan Kadam" score="650/720" exam="NEET" initials="AK" year="2023" color="bg-emerald-600" />
-              <TopperCard name="Priya Jadhav" score="97.8%" exam="10th Board" initials="PJ" year="2023" color="bg-orange-500" />
+              <TopperCard name="Rohan Patil" score="98.5%" exam="12th Science" initials="RP" year="2024" color="bg-blue-600" />
+              <TopperCard name="Sneha Deshmukh" score="99.2 PR" exam="JEE Main" initials="SD" year="2024" color="bg-indigo-600" />
+              <TopperCard name="Aryan Kadam" score="650/720" exam="NEET" initials="AK" year="2024" color="bg-emerald-600" />
+              <TopperCard name="Priya Jadhav" score="97.8%" exam="10th Board" initials="PJ" year="2024" color="bg-orange-500" />
             </motion.div>
           </div>
         </section>
@@ -491,17 +537,41 @@ export default function Home() {
               </p>
             </div>
 
-            <motion.div 
+            <motion.div
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
               variants={staggerContainer}
               className="grid md:grid-cols-4 gap-6"
             >
-              <FacultyCard name="Rahul Pawar" subject="Mathematics" exp="15+ Years" initials="RP" color="bg-blue-900" />
-              <FacultyCard name="Amit Sharma" subject="Physics" exp="12+ Years" initials="AS" color="bg-indigo-700" />
-              <FacultyCard name="Pooja Joshi" subject="Chemistry" exp="10+ Years" initials="PJ" color="bg-emerald-700" />
-              <FacultyCard name="Kiran Desai" subject="Biology" exp="8+ Years" initials="KD" color="bg-secondary" />
+              <FacultyCard
+                name="Rahul Pawar"
+                subject="Mathematics"
+                exp="15+ Years"
+                image="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&auto=format"
+                color="bg-blue-900"
+              />
+              <FacultyCard
+                name="Amit Sharma"
+                subject="Physics"
+                exp="12+ Years"
+                image="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&auto=format"
+                color="bg-indigo-700"
+              />
+              <FacultyCard
+                name="Pooja Joshi"
+                subject="Chemistry"
+                exp="10+ Years"
+                image="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop&auto=format"
+                color="bg-emerald-700"
+              />
+              <FacultyCard
+                name="Kiran Desai"
+                subject="Biology"
+                exp="8+ Years"
+                image="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&auto=format"
+                color="bg-orange-600"
+              />
             </motion.div>
           </div>
         </section>
@@ -521,28 +591,51 @@ export default function Home() {
               </p>
             </div>
 
-            <motion.div 
+            <motion.div
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
               variants={staggerContainer}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              <div className="lg:col-span-2 lg:row-span-2">
-                <GalleryImage category="Classroom" title="Interactive Sessions" color="bg-gradient-to-br from-blue-500 to-indigo-700" />
-              </div>
-              <GalleryImage category="Seminar" title="Career Guidance" color="bg-gradient-to-br from-emerald-500 to-teal-700" />
-              <GalleryImage category="Activities" title="Doubt Clearing" color="bg-gradient-to-br from-orange-400 to-red-500" />
-              <GalleryImage category="Results" title="Felicitation Ceremony" color="bg-gradient-to-br from-purple-500 to-pink-600" />
               <div className="lg:col-span-2">
-                <GalleryImage category="Campus" title="Modern Infrastructure" color="bg-gradient-to-br from-primary to-blue-900" />
+                <GalleryImage
+                  category="Classroom"
+                  title="Interactive Sessions"
+                  image="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=900&h=600&fit=crop&auto=format"
+                  color="bg-gradient-to-br from-blue-500 to-indigo-700"
+                />
               </div>
+              <GalleryImage
+                category="Seminar"
+                title="Career Guidance"
+                image="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=500&fit=crop&auto=format"
+                color="bg-gradient-to-br from-emerald-500 to-teal-700"
+              />
+              <GalleryImage
+                category="Activities"
+                title="Doubt Clearing"
+                image="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&h=500&fit=crop&auto=format"
+                color="bg-gradient-to-br from-orange-400 to-red-500"
+              />
+              <GalleryImage
+                category="Results"
+                title="Felicitation Ceremony"
+                image="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&h=500&fit=crop&auto=format"
+                color="bg-gradient-to-br from-purple-500 to-pink-600"
+              />
+              <GalleryImage
+                category="Campus"
+                title="Modern Infrastructure"
+                image="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&h=500&fit=crop&auto=format"
+                color="bg-gradient-to-br from-primary to-blue-900"
+              />
             </motion.div>
             
             <div className="mt-12 text-center">
-               <Button variant="outline" className="rounded-full px-8 h-12 text-base font-bold border-2 border-primary/20 text-primary hover:border-primary">
-                  View Full Gallery
-               </Button>
+              <Button variant="outline" className="rounded-full px-8 h-12 text-base font-bold border-2 border-primary/20 text-primary hover:border-primary">
+                View Full Gallery
+              </Button>
             </div>
           </div>
         </section>
@@ -577,12 +670,21 @@ export default function Home() {
                 </div>
               </div>
               <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="relative">
-                <div className="aspect-square rounded-[3rem] bg-gradient-to-tr from-secondary/20 to-primary/5 border border-gray-100 shadow-2xl relative flex items-center justify-center overflow-hidden">
-                  <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #0D1B4B 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
-                  <div className="relative z-10 w-3/4 h-3/4 bg-white rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 text-center border border-gray-50">
-                    <Sparkles className="w-16 h-16 text-secondary mb-4" />
-                    <h3 className="font-display font-bold text-2xl text-primary mb-2">Modern Infrastructure</h3>
-                    <p className="text-muted-foreground text-sm">Equipped with everything a student needs to succeed.</p>
+                <div className="aspect-square rounded-[3rem] overflow-hidden shadow-2xl border border-gray-100">
+                  <img
+                    src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=700&h=700&fit=crop&auto=format"
+                    alt="Smart classroom at Pawar Coaching Classes"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" />
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 flex items-center gap-3">
+                      <Sparkles className="w-8 h-8 text-secondary flex-shrink-0" />
+                      <div>
+                        <div className="font-bold text-primary text-sm">Modern Infrastructure</div>
+                        <div className="text-xs text-muted-foreground">Equipped for success</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -599,7 +701,6 @@ export default function Home() {
             </div>
             
             <div className="grid md:grid-cols-4 gap-8 relative">
-              {/* Desktop connecting line */}
               <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-white/10 -translate-y-1/2"></div>
               
               {[
@@ -697,12 +798,37 @@ export default function Home() {
                 
                 {/* Map Area */}
                 <div className="mt-12">
-                   <h3 className="text-xl font-bold text-primary mb-4">Find Us</h3>
-                   <div className="w-full h-48 bg-slate-100 rounded-2xl border border-gray-200 flex flex-col items-center justify-center text-center p-4">
-                     <MapPin className="w-8 h-8 text-secondary mb-2" />
-                     <p className="font-semibold text-primary">Near Ashok Stambh, Nashik</p>
-                     <p className="text-sm text-muted-foreground">Interactive Map Placeholder</p>
-                   </div>
+                  <h3 className="text-xl font-bold text-primary mb-4">Find Us</h3>
+                  <div className="w-full h-48 bg-slate-100 rounded-2xl border border-gray-200 overflow-hidden relative">
+                    <img
+                      src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=800&h=400&fit=crop&auto=format"
+                      alt="Map location"
+                      className="w-full h-full object-cover opacity-60"
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-lg flex items-center gap-3">
+                        <MapPin className="w-6 h-6 text-secondary flex-shrink-0" />
+                        <div className="text-left">
+                          <p className="font-bold text-primary text-sm">Near Ashok Stambh, Nashik</p>
+                          <p className="text-xs text-muted-foreground">Maharashtra, India — 422001</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-6 flex flex-col gap-3">
+                    <div className="flex items-center gap-3 text-muted-foreground text-sm">
+                      <Phone className="w-4 h-4 text-secondary flex-shrink-0" />
+                      <span>+91 98765 43210</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-muted-foreground text-sm">
+                      <Mail className="w-4 h-4 text-secondary flex-shrink-0" />
+                      <span>info@pawarcoaching.com</span>
+                    </div>
+                    <div className="flex items-start gap-3 text-muted-foreground text-sm">
+                      <Clock className="w-4 h-4 text-secondary flex-shrink-0 mt-0.5" />
+                      <span>Mon–Sat: 7:00 AM – 10:00 PM</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -716,100 +842,128 @@ export default function Home() {
                   
                   {/* Demo Form */}
                   <TabsContent value="demo">
-                     <h3 className="text-2xl font-display font-bold text-primary mb-2">Book a Free Demo</h3>
-                     <p className="text-muted-foreground text-sm mb-8">Experience our teaching methodology before you join.</p>
-                     
-                     <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-primary">Student Name</label>
-                          <Input placeholder="Enter student name" className="rounded-xl h-12 bg-white" />
+                    {demoSubmitted ? (
+                      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-10">
+                        <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+                          <CheckCircle2 className="w-10 h-10 text-green-600" />
                         </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-primary">Phone Number</label>
-                          <Input placeholder="Enter mobile number" className="rounded-xl h-12 bg-white" />
-                        </div>
-                        <div className="grid grid-cols-2 gap-5">
+                        <h3 className="text-2xl font-display font-bold text-green-700 mb-2">Demo Class Booked!</h3>
+                        <p className="text-muted-foreground mb-1">Thank you, <strong>{demoName}</strong>!</p>
+                        <p className="text-sm text-muted-foreground">We'll confirm your free demo session via call within 24 hours.</p>
+                        <button onClick={() => { setDemoSubmitted(false); setDemoName(""); setDemoPhone(""); }} className="mt-6 text-sm text-secondary font-semibold hover:underline">Book another demo</button>
+                      </motion.div>
+                    ) : (
+                      <>
+                        <h3 className="text-2xl font-display font-bold text-primary mb-2">Book a Free Demo</h3>
+                        <p className="text-muted-foreground text-sm mb-8">Experience our teaching methodology before you join.</p>
+                        
+                        <form className="space-y-5" onSubmit={handleDemoSubmit}>
                           <div className="space-y-2">
-                            <label className="text-sm font-semibold text-primary">Class</label>
-                            <Select>
-                              <SelectTrigger className="rounded-xl h-12 bg-white">
-                                <SelectValue placeholder="Select class" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="8">8th Standard</SelectItem>
-                                <SelectItem value="9">9th Standard</SelectItem>
-                                <SelectItem value="10">10th Standard</SelectItem>
-                                <SelectItem value="11">11th Science</SelectItem>
-                                <SelectItem value="12">12th Science</SelectItem>
-                              </SelectContent>
-                            </Select>
+                            <label className="text-sm font-semibold text-primary">Student Name *</label>
+                            <Input value={demoName} onChange={e => setDemoName(e.target.value)} placeholder="Enter student name" className="rounded-xl h-12 bg-white" required />
                           </div>
                           <div className="space-y-2">
-                            <label className="text-sm font-semibold text-primary">Course</label>
+                            <label className="text-sm font-semibold text-primary">Phone Number *</label>
+                            <Input value={demoPhone} onChange={e => setDemoPhone(e.target.value)} placeholder="Enter mobile number" className="rounded-xl h-12 bg-white" required />
+                          </div>
+                          <div className="grid grid-cols-2 gap-5">
+                            <div className="space-y-2">
+                              <label className="text-sm font-semibold text-primary">Class</label>
+                              <Select>
+                                <SelectTrigger className="rounded-xl h-12 bg-white">
+                                  <SelectValue placeholder="Select class" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="8">8th Standard</SelectItem>
+                                  <SelectItem value="9">9th Standard</SelectItem>
+                                  <SelectItem value="10">10th Standard</SelectItem>
+                                  <SelectItem value="11">11th Science</SelectItem>
+                                  <SelectItem value="12">12th Science</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2">
+                              <label className="text-sm font-semibold text-primary">Course</label>
+                              <Select>
+                                <SelectTrigger className="rounded-xl h-12 bg-white">
+                                  <SelectValue placeholder="Select course" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="boards">State/CBSE Boards</SelectItem>
+                                  <SelectItem value="jee">JEE Main & Adv</SelectItem>
+                                  <SelectItem value="neet">NEET Preparation</SelectItem>
+                                  <SelectItem value="cet">MHT-CET</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+
+                          <Button type="submit" className="w-full h-14 rounded-xl text-base font-bold bg-secondary hover:bg-secondary/90 shadow-xl shadow-secondary/20 mt-4">
+                            Book Free Demo
+                          </Button>
+                        </form>
+                      </>
+                    )}
+                  </TabsContent>
+                  
+                  {/* Inquiry Form */}
+                  <TabsContent value="inquiry">
+                    {inquirySubmitted ? (
+                      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-10">
+                        <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-5">
+                          <CheckCircle2 className="w-10 h-10 text-blue-600" />
+                        </div>
+                        <h3 className="text-2xl font-display font-bold text-primary mb-2">Query Submitted!</h3>
+                        <p className="text-muted-foreground mb-1">Thank you, <strong>{inquiryName}</strong>!</p>
+                        <p className="text-sm text-muted-foreground">Our admissions team will reach you at <strong>{inquiryPhone}</strong> within 24 hours.</p>
+                        <button onClick={() => { setInquirySubmitted(false); setInquiryName(""); setInquiryPhone(""); }} className="mt-6 text-sm text-secondary font-semibold hover:underline">Submit another inquiry</button>
+                      </motion.div>
+                    ) : (
+                      <>
+                        <h3 className="text-2xl font-display font-bold text-primary mb-2">Admission Inquiry</h3>
+                        <p className="text-muted-foreground text-sm mb-8">Have questions about admissions or fees? We're here to help.</p>
+                        
+                        <form className="space-y-5" onSubmit={handleInquirySubmit}>
+                          <div className="grid grid-cols-2 gap-5">
+                            <div className="space-y-2">
+                              <label className="text-sm font-semibold text-primary">Name *</label>
+                              <Input value={inquiryName} onChange={e => setInquiryName(e.target.value)} placeholder="Your name" className="rounded-xl h-12 bg-white" required />
+                            </div>
+                            <div className="space-y-2">
+                              <label className="text-sm font-semibold text-primary">Phone *</label>
+                              <Input value={inquiryPhone} onChange={e => setInquiryPhone(e.target.value)} placeholder="Your number" className="rounded-xl h-12 bg-white" required />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-semibold text-primary">Email Address</label>
+                            <Input type="email" placeholder="Your email" className="rounded-xl h-12 bg-white" />
+                          </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-semibold text-primary">Interested Course</label>
                             <Select>
                               <SelectTrigger className="rounded-xl h-12 bg-white">
                                 <SelectValue placeholder="Select course" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="boards">State/CBSE Boards</SelectItem>
-                                <SelectItem value="jee">JEE Main & Adv</SelectItem>
+                                <SelectItem value="foundation">Foundation (8th-10th)</SelectItem>
+                                <SelectItem value="boards">11th-12th Boards</SelectItem>
+                                <SelectItem value="jee">JEE Preparation</SelectItem>
                                 <SelectItem value="neet">NEET Preparation</SelectItem>
                                 <SelectItem value="cet">MHT-CET</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
-                        </div>
+                          <div className="space-y-2">
+                            <label className="text-sm font-semibold text-primary">Message</label>
+                            <Textarea placeholder="How can we help?" className="rounded-xl min-h-[100px] bg-white resize-none" />
+                          </div>
 
-                        <Button className="w-full h-14 rounded-xl text-base font-bold bg-secondary hover:bg-secondary/90 shadow-xl shadow-secondary/20 mt-4">
-                          Book Free Demo
-                        </Button>
-                      </form>
-                  </TabsContent>
-                  
-                  {/* Inquiry Form */}
-                  <TabsContent value="inquiry">
-                     <h3 className="text-2xl font-display font-bold text-primary mb-2">Admission Inquiry</h3>
-                     <p className="text-muted-foreground text-sm mb-8">Have questions about admissions or fees? We're here to help.</p>
-                     
-                     <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-                        <div className="grid grid-cols-2 gap-5">
-                           <div className="space-y-2">
-                             <label className="text-sm font-semibold text-primary">Name</label>
-                             <Input placeholder="Your name" className="rounded-xl h-12 bg-white" />
-                           </div>
-                           <div className="space-y-2">
-                             <label className="text-sm font-semibold text-primary">Phone</label>
-                             <Input placeholder="Your number" className="rounded-xl h-12 bg-white" />
-                           </div>
-                        </div>
-                        <div className="space-y-2">
-                           <label className="text-sm font-semibold text-primary">Email Address</label>
-                           <Input type="email" placeholder="Your email" className="rounded-xl h-12 bg-white" />
-                        </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-primary">Interested Course</label>
-                          <Select>
-                            <SelectTrigger className="rounded-xl h-12 bg-white">
-                              <SelectValue placeholder="Select course" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="foundation">Foundation (8th-10th)</SelectItem>
-                              <SelectItem value="boards">11th-12th Boards</SelectItem>
-                              <SelectItem value="jee">JEE Preparation</SelectItem>
-                              <SelectItem value="neet">NEET Preparation</SelectItem>
-                              <SelectItem value="cet">MHT-CET</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <label className="text-sm font-semibold text-primary">Message</label>
-                          <Textarea placeholder="How can we help?" className="rounded-xl min-h-[100px] bg-white resize-none" />
-                        </div>
-
-                        <Button className="w-full h-14 rounded-xl text-base font-bold bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 mt-4">
-                          Submit Inquiry
-                        </Button>
-                      </form>
+                          <Button type="submit" className="w-full h-14 rounded-xl text-base font-bold bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 mt-4">
+                            Submit Inquiry
+                          </Button>
+                        </form>
+                      </>
+                    )}
                   </TabsContent>
                 </Tabs>
               </div>
@@ -859,11 +1013,11 @@ export default function Home() {
               <div>
                 <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Programs</h4>
                 <ul className="space-y-4 text-slate-400 text-sm">
-                  <li><a href="#" className="hover:text-secondary transition-colors">8th - 10th Foundation</a></li>
-                  <li><a href="#" className="hover:text-secondary transition-colors">11th - 12th Science</a></li>
-                  <li><a href="#" className="hover:text-secondary transition-colors">JEE Main & Advanced</a></li>
-                  <li><a href="#" className="hover:text-secondary transition-colors">NEET Preparation</a></li>
-                  <li><a href="#" className="hover:text-secondary transition-colors">MHT-CET Coaching</a></li>
+                  <li><Link href="/courses/foundation" className="hover:text-secondary transition-colors">8th - 10th Foundation</Link></li>
+                  <li><Link href="/courses/higher-secondary" className="hover:text-secondary transition-colors">11th - 12th Science</Link></li>
+                  <li><Link href="/courses/competitive" className="hover:text-secondary transition-colors">JEE Main & Advanced</Link></li>
+                  <li><Link href="/courses/competitive" className="hover:text-secondary transition-colors">NEET Preparation</Link></li>
+                  <li><Link href="/courses/competitive" className="hover:text-secondary transition-colors">MHT-CET Coaching</Link></li>
                 </ul>
               </div>
 
@@ -872,7 +1026,7 @@ export default function Home() {
                 <ul className="space-y-4 text-slate-400 text-sm">
                   <li className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-secondary flex-shrink-0" />
-                    <span>Near Ashok Stambh, Nashik, Maharashtra, India - 422002</span>
+                    <span>Near Ashok Stambh, Nashik, Maharashtra, India - 422001</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <Phone className="w-5 h-5 text-secondary flex-shrink-0" />
