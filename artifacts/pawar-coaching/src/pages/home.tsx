@@ -126,8 +126,14 @@ export default function Home() {
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
   const [demoName, setDemoName] = useState("");
   const [demoPhone, setDemoPhone] = useState("");
+  const [demoPhoneError, setDemoPhoneError] = useState("");
   const [inquiryName, setInquiryName] = useState("");
   const [inquiryPhone, setInquiryPhone] = useState("");
+  const [inquiryPhoneError, setInquiryPhoneError] = useState("");
+
+  const indianPhoneRegex = /^[6-9]\d{9}$/;
+
+  const handlePhoneInput = (value: string) => value.replace(/\D/g, "").slice(0, 10);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center" });
   const [activeTestimonial, setActiveTestimonial] = useState(0);
@@ -166,13 +172,23 @@ export default function Home() {
 
   const handleDemoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!demoName.trim() || !demoPhone.trim()) return;
+    if (!demoName.trim()) return;
+    if (!indianPhoneRegex.test(demoPhone)) {
+      setDemoPhoneError("Enter a valid 10-digit Indian mobile number (starts with 6–9).");
+      return;
+    }
+    setDemoPhoneError("");
     setDemoSubmitted(true);
   };
 
   const handleInquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inquiryName.trim() || !inquiryPhone.trim()) return;
+    if (!inquiryName.trim()) return;
+    if (!indianPhoneRegex.test(inquiryPhone)) {
+      setInquiryPhoneError("Enter a valid 10-digit Indian mobile number (starts with 6–9).");
+      return;
+    }
+    setInquiryPhoneError("");
     setInquirySubmitted(true);
   };
 
@@ -931,7 +947,16 @@ export default function Home() {
                           <div className="grid grid-cols-2 gap-5">
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-primary">Phone Number *</label>
-                              <Input value={demoPhone} onChange={e => setDemoPhone(e.target.value)} placeholder="10-digit number" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" required />
+                              <Input
+                                value={demoPhone}
+                                onChange={e => { setDemoPhone(handlePhoneInput(e.target.value)); setDemoPhoneError(""); }}
+                                placeholder="e.g. 9876543210"
+                                inputMode="numeric"
+                                maxLength={10}
+                                className={`rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white ${demoPhoneError ? "border-red-400 focus-visible:ring-red-300" : ""}`}
+                                required
+                              />
+                              {demoPhoneError && <p className="text-xs text-red-500 mt-1">{demoPhoneError}</p>}
                             </div>
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-primary">Standard</label>
@@ -986,7 +1011,16 @@ export default function Home() {
                             </div>
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-primary">Phone *</label>
-                              <Input value={inquiryPhone} onChange={e => setInquiryPhone(e.target.value)} placeholder="Your number" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" required />
+                              <Input
+                                value={inquiryPhone}
+                                onChange={e => { setInquiryPhone(handlePhoneInput(e.target.value)); setInquiryPhoneError(""); }}
+                                placeholder="e.g. 9876543210"
+                                inputMode="numeric"
+                                maxLength={10}
+                                className={`rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white ${inquiryPhoneError ? "border-red-400 focus-visible:ring-red-300" : ""}`}
+                                required
+                              />
+                              {inquiryPhoneError && <p className="text-xs text-red-500 mt-1">{inquiryPhoneError}</p>}
                             </div>
                           </div>
                           <div className="space-y-2">
