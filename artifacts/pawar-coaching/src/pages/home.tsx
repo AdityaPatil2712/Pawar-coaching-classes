@@ -221,7 +221,7 @@ export default function Home() {
               <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="max-w-2xl">
                 <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-secondary font-bold text-sm mb-6 shadow-sm border border-secondary/20">
                   <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-                  Admissions Open for 2024-25
+                  Admissions Open for 2026-27
                 </motion.div>
                 
                 <motion.h1 variants={fadeUp} className="text-5xl md:text-6xl lg:text-[4.5rem] font-display font-bold text-primary leading-[1.05] mb-6 tracking-tight">
@@ -548,28 +548,28 @@ export default function Home() {
                 name="Rahul Pawar"
                 subject="Mathematics"
                 exp="15+ Years"
-                image="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&auto=format"
+                image="https://images.unsplash.com/photo-1566753323558-f4e0952af115?w=400&h=400&fit=crop&auto=format"
                 color="bg-blue-900"
               />
               <FacultyCard
                 name="Amit Sharma"
                 subject="Physics"
                 exp="12+ Years"
-                image="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&auto=format"
+                image="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop&auto=format"
                 color="bg-indigo-700"
               />
               <FacultyCard
                 name="Pooja Joshi"
                 subject="Chemistry"
                 exp="10+ Years"
-                image="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop&auto=format"
+                image="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&h=400&fit=crop&auto=format"
                 color="bg-emerald-700"
               />
               <FacultyCard
                 name="Kiran Desai"
                 subject="Biology"
                 exp="8+ Years"
-                image="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&auto=format"
+                image="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=400&h=400&fit=crop&auto=format"
                 color="bg-orange-600"
               />
             </motion.div>
@@ -618,18 +618,14 @@ export default function Home() {
                 image="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&h=500&fit=crop&auto=format"
                 color="bg-gradient-to-br from-orange-400 to-red-500"
               />
-              <GalleryImage
-                category="Results"
-                title="Felicitation Ceremony"
-                image="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&h=500&fit=crop&auto=format"
-                color="bg-gradient-to-br from-purple-500 to-pink-600"
-              />
-              <GalleryImage
-                category="Campus"
-                title="Modern Infrastructure"
-                image="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&h=500&fit=crop&auto=format"
-                color="bg-gradient-to-br from-primary to-blue-900"
-              />
+              <div className="lg:col-span-2">
+                <GalleryImage
+                  category="Campus"
+                  title="Modern Infrastructure"
+                  image="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&h=500&fit=crop&auto=format"
+                  color="bg-gradient-to-br from-primary to-blue-900"
+                />
+              </div>
             </motion.div>
             
             <div className="mt-12 text-center">
@@ -796,37 +792,45 @@ export default function Home() {
                   ))}
                 </Accordion>
                 
-                {/* Map Area */}
+                {/* Find Us */}
                 <div className="mt-12">
-                  <h3 className="text-xl font-bold text-primary mb-4">Find Us</h3>
-                  <div className="w-full h-48 bg-slate-100 rounded-2xl border border-gray-200 overflow-hidden relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=800&h=400&fit=crop&auto=format"
-                      alt="Map location"
-                      className="w-full h-full object-cover opacity-60"
-                    />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-                      <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-lg flex items-center gap-3">
-                        <MapPin className="w-6 h-6 text-secondary flex-shrink-0" />
-                        <div className="text-left">
-                          <p className="font-bold text-primary text-sm">Near Ashok Stambh, Nashik</p>
-                          <p className="text-xs text-muted-foreground">Maharashtra, India — 422001</p>
-                        </div>
+                  <h3 className="text-xl font-bold text-primary mb-6">Find Us</h3>
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
+                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="w-5 h-5 text-secondary" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-primary text-sm mb-0.5">Address</p>
+                        <p className="text-muted-foreground text-sm">Near Ashok Stambh, Nashik,<br />Maharashtra, India — 422001</p>
                       </div>
                     </div>
-                  </div>
-                  <div className="mt-6 flex flex-col gap-3">
-                    <div className="flex items-center gap-3 text-muted-foreground text-sm">
-                      <Phone className="w-4 h-4 text-secondary flex-shrink-0" />
-                      <span>+91 98765 43210</span>
+                    <div className="flex items-center gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
+                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                        <Phone className="w-5 h-5 text-secondary" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-primary text-sm mb-0.5">Phone</p>
+                        <p className="text-muted-foreground text-sm">+91 98765 43210</p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3 text-muted-foreground text-sm">
-                      <Mail className="w-4 h-4 text-secondary flex-shrink-0" />
-                      <span>info@pawarcoaching.com</span>
+                    <div className="flex items-center gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
+                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                        <Mail className="w-5 h-5 text-secondary" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-primary text-sm mb-0.5">Email</p>
+                        <p className="text-muted-foreground text-sm">info@pawarcoaching.com</p>
+                      </div>
                     </div>
-                    <div className="flex items-start gap-3 text-muted-foreground text-sm">
-                      <Clock className="w-4 h-4 text-secondary flex-shrink-0 mt-0.5" />
-                      <span>Mon–Sat: 7:00 AM – 10:00 PM</span>
+                    <div className="flex items-center gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
+                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                        <Clock className="w-5 h-5 text-secondary" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-primary text-sm mb-0.5">Timings</p>
+                        <p className="text-muted-foreground text-sm">Monday – Saturday: 7:00 AM – 10:00 PM</p>
+                      </div>
                     </div>
                   </div>
                 </div>
