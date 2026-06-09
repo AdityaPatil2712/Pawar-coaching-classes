@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Link } from "wouter";
 import { 
   BookOpen, GraduationCap, Users, Trophy, Target, CheckCircle2, ArrowRight,
   Menu, X, ChevronRight, Phone, Mail, MapPin, Clock, Facebook, Instagram, Twitter, Youtube,
   Quote, Star, ChevronUp, CheckCircle, Lightbulb, TrendingUp, ShieldCheck, Map,
-  PlayCircle, Medal, HeartHandshake, Sparkles, BookMarked, Maximize2
+  PlayCircle, Medal, HeartHandshake, Sparkles, BookMarked, Maximize2, ChevronLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,14 +25,47 @@ const staggerContainer = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
+const AnimatedCounter = ({ from = 0, to, duration = 2 }: { from?: number; to: number; duration?: number }) => {
+  const [count, setCount] = useState(from);
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+
+  useEffect(() => {
+    if (inView) {
+      let start = from;
+      const end = to;
+      const totalMiliseconds = duration * 1000;
+      const incrementTime = 16;
+      const steps = Math.max(1, Math.floor(totalMiliseconds / incrementTime));
+      const increment = (end - start) / steps;
+      
+      const timer = setInterval(() => {
+        start += increment;
+        if ((increment > 0 && start >= end) || (increment < 0 && start <= end)) {
+          setCount(end);
+          clearInterval(timer);
+        } else {
+          setCount(Math.round(start));
+        }
+      }, incrementTime);
+      return () => clearInterval(timer);
+    }
+  }, [inView, to, from, duration]);
+
+  return <span ref={ref}>{count}</span>;
+};
+
 const TopperCard = ({ name, score, exam, initials, year, color }: { name: string; score: string; exam: string; initials: string; year: string; color: string }) => (
-  <motion.div variants={fadeUp} className="bg-white rounded-3xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center relative overflow-hidden group">
-    <div className={`absolute top-0 w-full h-24 ${color} opacity-10`}></div>
-    <div className={`w-20 h-20 rounded-full ${color} flex items-center justify-center text-white font-display font-bold text-2xl shadow-lg mb-4 z-10 border-4 border-white`}>
+  <motion.div variants={fadeUp} className="bg-white rounded-3xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center relative overflow-hidden group min-w-[280px] shrink-0 border-t-4" style={{ borderTopColor: color }}>
+    <div className="absolute top-0 w-full h-24 bg-gradient-to-b opacity-10" style={{ backgroundImage: `linear-gradient(to bottom, ${color}, transparent)` }}></div>
+    <div className={`w-20 h-20 rounded-full flex items-center justify-center text-white font-display font-bold text-2xl shadow-lg mb-4 z-10 border-4 border-white`} style={{ backgroundColor: color }}>
       {initials}
     </div>
     <div className="absolute top-4 right-4 bg-yellow-100 text-yellow-700 text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 z-10">
       <Star className="w-3 h-3 fill-yellow-700" /> Top
+      <motion.div animate={{ rotate: [0, 15, -15, 0] }} transition={{ repeat: Infinity, duration: 2 }} className="ml-1">
+        <Sparkles className="w-3 h-3 text-yellow-500" />
+      </motion.div>
     </div>
     <h4 className="text-xl font-display font-bold text-primary mb-1">{name}</h4>
     <div className="text-secondary font-bold text-2xl mb-1">{score}</div>
@@ -40,61 +73,46 @@ const TopperCard = ({ name, score, exam, initials, year, color }: { name: string
   </motion.div>
 );
 
-const FacultyCard = ({ name, subject, exp, image, color }: { name: string; subject: string; exp: string; image: string; color: string }) => (
-  <motion.div variants={fadeUp} className="bg-white rounded-3xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center group hover:-translate-y-2 transition-transform duration-300 overflow-hidden">
-    <div className="relative w-24 h-24 rounded-full mb-4 border-4 border-white ring-4 ring-gray-100 shadow-lg overflow-hidden group-hover:scale-110 transition-transform duration-300">
-      <img
-        src={image}
-        alt={name}
-        className="w-full h-full object-cover"
-        loading="lazy"
-        onError={(e) => {
-          const el = e.currentTarget as HTMLImageElement;
-          el.style.display = "none";
-          const parent = el.parentElement;
-          if (parent) {
-            parent.classList.add(color, "flex", "items-center", "justify-center");
-            parent.innerHTML = `<span class="text-white font-bold text-3xl">${name.split(" ").map((n: string) => n[0]).join("")}</span>`;
-          }
-        }}
-      />
+const FacultyCard = ({ name, subject, exp, initials, gradient }: { name: string; subject: string; exp: string; initials: string; gradient: string }) => (
+  <motion.div variants={fadeUp} className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col items-center text-center group hover:-translate-y-2 transition-transform duration-300 overflow-hidden relative pb-6 h-full">
+    <div className={`w-full h-32 bg-gradient-to-br ${gradient} relative overflow-hidden transition-all duration-500 group-hover:scale-105 origin-top`}>
+      <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.8)_0,transparent_50%)]"></div>
+      <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+      <div className="absolute top-4 left-4 w-16 h-16 bg-white/10 rounded-full blur-lg"></div>
     </div>
-    <h4 className="text-xl font-display font-bold text-primary mb-1">{name}</h4>
-    <div className="text-secondary font-semibold text-sm mb-3">{subject} Expert</div>
-    <div className="flex items-center gap-2 text-sm text-muted-foreground bg-gray-50 px-3 py-1.5 rounded-full">
-      <GraduationCap className="w-4 h-4 text-primary" />
-      {exp} Experience
+    <div className="relative -mt-12 w-24 h-24 rounded-full border-4 border-white shadow-lg overflow-hidden group-hover:scale-110 transition-transform duration-300 z-10 flex items-center justify-center text-3xl font-display font-bold text-white">
+      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} flex items-center justify-center`}>
+        {initials}
+      </div>
     </div>
+    <div className="mt-4 px-6 relative z-10">
+      <h4 className="text-xl font-display font-bold text-primary mb-1 group-hover:text-secondary transition-colors">{name}</h4>
+      <div className="text-secondary font-semibold text-sm mb-3">{subject} Expert</div>
+      <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground bg-gray-50 px-4 py-2 rounded-full mx-auto w-max border border-gray-100 shadow-sm">
+        <GraduationCap className="w-4 h-4 text-primary" />
+        {exp}
+      </div>
+    </div>
+    <div className="absolute inset-0 ring-2 ring-transparent group-hover:ring-secondary/20 rounded-3xl transition-all duration-300 pointer-events-none"></div>
   </motion.div>
 );
 
 const GalleryImage = ({ category, title, image, color }: { category: string; title: string; image: string; color: string }) => (
-  <motion.div variants={fadeUp} className="relative group rounded-3xl overflow-hidden aspect-[4/3] cursor-pointer">
+  <motion.div variants={fadeUp} className="relative group rounded-3xl overflow-hidden w-full h-full cursor-pointer">
     <img
       src={image}
       alt={title}
-      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
       loading="lazy"
-      onError={(e) => {
-        const el = e.currentTarget as HTMLImageElement;
-        el.style.display = "none";
-        const parent = el.parentElement;
-        if (parent) {
-          const fallback = document.createElement("div");
-          fallback.className = `absolute inset-0 ${color} flex items-center justify-center`;
-          fallback.innerHTML = `<span class="text-white font-bold text-xl">${title}</span>`;
-          parent.appendChild(fallback);
-        }
-      }}
     />
-    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:opacity-90" />
-    <div className="absolute inset-0 flex flex-col items-center justify-end p-6 text-center">
-      <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white mb-3 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 -translate-y-4 group-hover:translate-y-0">
-        <Maximize2 className="w-5 h-5" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-opacity duration-300 group-hover:opacity-100" />
+    <div className="absolute inset-0 flex flex-col items-center justify-end p-6 text-center z-10">
+      <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-white mb-4 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-y-8 group-hover:translate-y-0 shadow-lg">
+        <Maximize2 className="w-6 h-6" />
       </div>
-      <h4 className="text-white font-display font-bold text-xl drop-shadow-md">{title}</h4>
+      <h4 className="text-white font-display font-bold text-2xl drop-shadow-md translate-y-4 group-hover:translate-y-0 transition-transform duration-300">{title}</h4>
     </div>
-    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-primary text-xs font-bold px-3 py-1.5 rounded-full">
+    <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-primary text-xs font-extrabold px-4 py-2 rounded-full shadow-lg z-10 uppercase tracking-wider">
       {category}
     </div>
   </motion.div>
@@ -111,7 +129,20 @@ export default function Home() {
   const [inquiryName, setInquiryName] = useState("");
   const [inquiryPhone, setInquiryPhone] = useState("");
 
-  const [emblaRef] = useEmblaCarousel({ loop: true, align: "center" });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center" });
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+
+  useEffect(() => {
+    if (emblaApi) {
+      emblaApi.on("select", () => {
+        setActiveTestimonial(emblaApi.selectedScrollSnap());
+      });
+      const interval = setInterval(() => {
+        emblaApi.scrollNext();
+      }, 4000);
+      return () => clearInterval(interval);
+    }
+  }, [emblaApi]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -216,6 +247,18 @@ export default function Home() {
           <div className="absolute top-0 right-0 w-1/2 h-full bg-primary/5 rounded-bl-[100px] -z-10 transform translate-x-1/4"></div>
           <div className="absolute -top-24 -left-24 w-96 h-96 bg-secondary/10 rounded-full blur-3xl -z-10"></div>
           
+          {/* Animated Orbs */}
+          <motion.div 
+            animate={{ y: [0, -30, 0], x: [0, 20, 0] }} 
+            transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }} 
+            className="absolute top-40 left-10 w-40 h-40 bg-orange-400/20 rounded-full blur-3xl -z-10"
+          ></motion.div>
+          <motion.div 
+            animate={{ y: [0, 40, 0], x: [0, -20, 0] }} 
+            transition={{ repeat: Infinity, duration: 12, ease: "easeInOut" }} 
+            className="absolute bottom-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10"
+          ></motion.div>
+
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="max-w-2xl">
@@ -225,7 +268,10 @@ export default function Home() {
                 </motion.div>
                 
                 <motion.h1 variants={fadeUp} className="text-5xl md:text-6xl lg:text-[4.5rem] font-display font-bold text-primary leading-[1.05] mb-6 tracking-tight">
-                  Building Future <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-orange-400">Toppers</span> Since Day One
+                  Building Future <br/>
+                  <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-secondary via-orange-400 to-secondary bg-[length:200%_auto] animate-shimmer">
+                    Toppers
+                  </span> Since Day One
                 </motion.h1>
                 
                 <motion.p variants={fadeUp} className="text-lg md:text-xl text-primary/70 mb-8 leading-relaxed max-w-lg font-medium">
@@ -233,7 +279,7 @@ export default function Home() {
                 </motion.p>
                 
                 <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
-                  <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-white rounded-full px-8 h-14 text-base font-bold shadow-xl shadow-secondary/30 group">
+                  <Button size="lg" className="bg-secondary hover:bg-secondary/90 text-white rounded-full px-8 h-14 text-base font-bold shadow-[0_8px_30px_rgb(234,88,12,0.3)] group">
                     Enroll Now <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                   <a href="#courses">
@@ -260,7 +306,7 @@ export default function Home() {
                 </div>
                 
                 {/* Floating Stats Cards */}
-                <motion.div animate={{ y: [0, -15, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-4 md:-left-12 top-24 glass-card rounded-2xl p-4 shadow-xl flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
+                <motion.div animate={{ y: [0, -15, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-4 md:-left-12 top-24 glass-card rounded-2xl p-4 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
                   <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
                     <Users className="w-6 h-6" />
                   </div>
@@ -270,7 +316,7 @@ export default function Home() {
                   </div>
                 </motion.div>
                 
-                <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute -right-4 md:-right-8 bottom-32 glass-card rounded-2xl p-4 shadow-xl flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
+                <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute -right-4 md:-right-8 bottom-32 glass-card rounded-2xl p-4 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
                   <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
@@ -289,13 +335,15 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-gray-100">
               {[
-                { number: "10+", label: "Years Experience" },
-                { number: "5000+", label: "Students Mentored" },
-                { number: "95%", label: "Board Success Rate" },
-                { number: "25+", label: "Expert Faculty" },
+                { number: 10, suffix: "+", label: "Years Experience" },
+                { number: 5000, suffix: "+", label: "Students Mentored" },
+                { number: 95, suffix: "%", label: "Board Success Rate" },
+                { number: 25, suffix: "+", label: "Expert Faculty" },
               ].map((stat, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="text-center px-4">
-                  <h3 className="text-4xl md:text-5xl font-display font-extrabold text-primary mb-2">{stat.number}</h3>
+                  <h3 className="text-4xl md:text-5xl font-display font-extrabold text-primary mb-2 flex justify-center items-baseline">
+                    <AnimatedCounter to={stat.number} />{stat.suffix}
+                  </h3>
                   <p className="text-sm md:text-base font-semibold text-muted-foreground uppercase tracking-wide">{stat.label}</p>
                 </motion.div>
               ))}
@@ -308,18 +356,20 @@ export default function Home() {
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid md:grid-cols-2 gap-16 items-center">
               <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative">
-                <div className="aspect-square rounded-[3rem] overflow-hidden relative shadow-2xl">
-                  <img
-                    src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700&h=700&fit=crop&auto=format"
-                    alt="Classroom at Pawar Coaching Classes Nashik"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
+                <div className="grid grid-cols-2 grid-rows-2 gap-4 aspect-square rounded-[3rem] overflow-hidden relative p-2 shadow-2xl bg-white/50 border border-gray-100">
+                   <div className="col-span-2 row-span-2 rounded-[2.5rem] overflow-hidden relative">
+                     <img
+                       src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700&h=700&fit=crop&auto=format"
+                       alt="Classroom at Pawar Coaching Classes Nashik"
+                       className="w-full h-full object-cover"
+                     />
+                     <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
+                   </div>
                 </div>
-                <div className="absolute -bottom-8 -right-8 bg-white p-6 rounded-3xl shadow-xl border border-gray-100 max-w-xs">
+                <motion.div animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 4 }} className="absolute -bottom-8 -right-8 bg-white p-6 rounded-3xl shadow-xl border border-gray-100 max-w-xs z-10">
                   <Quote className="w-8 h-8 text-secondary/40 mb-3" />
                   <p className="text-primary font-medium italic">"Education is the passport to the future, for tomorrow belongs to those who prepare for it today."</p>
-                </div>
+                </motion.div>
               </motion.div>
 
               <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
@@ -349,7 +399,7 @@ export default function Home() {
                   ))}
                 </div>
 
-                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white rounded-full px-8">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white rounded-full px-8 shadow-lg shadow-primary/20">
                   Know More About Us
                 </Button>
               </motion.div>
@@ -404,13 +454,19 @@ export default function Home() {
                   icon: <Target className="w-8 h-8 text-white" />,
                   color: "bg-secondary",
                   features: ["Expert Faculty", "Mock Test Series", "Time Management", "Advanced Study Material"],
-                  description: "Rigorous preparation for engineering and medical entrance exams with specialized test series."
+                  description: "Rigorous preparation for engineering and medical entrance exams with specialized test series.",
+                  badge: "Most Popular"
                 }
               ].map((course, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-white rounded-3xl p-8 shadow-xl shadow-gray-200/50 border border-gray-100 hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden group flex flex-col">
+                <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-white rounded-3xl p-8 shadow-xl shadow-gray-200/50 border border-gray-100 hover:-translate-y-2 hover:shadow-[0_0_25px_rgba(234,88,12,0.15)] transition-all duration-300 relative overflow-hidden group flex flex-col">
+                  {course.badge && (
+                    <div className="absolute top-4 right-4 bg-secondary text-white text-xs font-bold px-3 py-1 rounded-full animate-pulse shadow-md z-10">
+                      {course.badge}
+                    </div>
+                  )}
                   <div className={`absolute top-0 right-0 w-32 h-32 ${course.color} rounded-bl-[100px] opacity-10 transition-transform group-hover:scale-110`}></div>
                   
-                  <div className={`w-16 h-16 rounded-2xl ${course.color} flex items-center justify-center mb-8 shadow-lg`}>
+                  <div className={`w-16 h-16 rounded-2xl ${course.color} flex items-center justify-center mb-8 shadow-lg relative`}>
                     {course.icon}
                   </div>
                   
@@ -433,92 +489,96 @@ export default function Home() {
                   </ul>
                   
                   <Link href={`/courses/${course.slug}`}>
-                    <Button variant="outline" className="w-full rounded-xl py-6 border-2 hover:bg-primary hover:text-white hover:border-primary transition-colors font-bold">
-                      Learn More <ChevronRight className="ml-1 w-4 h-4" />
+                    <Button variant="outline" className="w-full rounded-xl border-2 border-primary/10 hover:border-secondary hover:bg-secondary hover:text-white group-hover:shadow-lg transition-all text-primary font-bold">
+                      View Details
                     </Button>
                   </Link>
                 </motion.div>
               ))}
             </div>
           </div>
-          <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none text-primary">
+        </section>
+
+        {/* WHY CHOOSE US */}
+        <section className="py-24 bg-primary text-white relative">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
+                Why Students Trust Us
+              </h2>
+              <p className="text-lg text-white/70">
+                Our proven methodology and dedicated faculty make the difference between trying and succeeding.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {[
+                { icon: <Trophy className="w-8 h-8" />, title: "Proven Results", desc: "Consistent track record of producing city and state toppers every year." },
+                { icon: <Users className="w-8 h-8" />, title: "Expert Faculty", desc: "Learn from highly experienced teachers who are masters of their subjects." },
+                { icon: <BookMarked className="w-8 h-8" />, title: "Study Material", desc: "Comprehensive, updated notes and question banks for all competitive exams." },
+                { icon: <Target className="w-8 h-8" />, title: "Mock Tests", desc: "Regular testing with detailed analysis to identify and improve weak areas." }
+              ].map((feature, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="bg-white/5 border border-white/10 rounded-3xl p-8 hover:bg-white/10 transition-colors group relative overflow-hidden">
+                  <div className="absolute -inset-4 bg-secondary/0 group-hover:bg-secondary/20 blur-xl rounded-full transition-colors duration-500 pointer-events-none"></div>
+                  <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center mb-6 text-white group-hover:-translate-y-2 transition-transform relative z-10">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-display font-bold mb-3 relative z-10">{feature.title}</h3>
+                  <p className="text-white/60 text-sm leading-relaxed relative z-10">{feature.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+          <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none text-white">
             <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="w-[calc(100%+1.3px)] h-[50px] relative block">
               <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" className="fill-current"></path>
             </svg>
           </div>
         </section>
 
-        {/* WHY CHOOSE US */}
-        <section className="py-24 bg-primary relative overflow-hidden">
-          <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-secondary/20 rounded-full blur-[100px]"></div>
-          <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-500/20 rounded-full blur-[100px]"></div>
-
-          <div className="container mx-auto px-4 md:px-6 relative z-10">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-6">
-                Why Students Trust Us
-              </h2>
-              <p className="text-lg text-white/70">
-                We go beyond standard teaching methods to ensure every student reaches their full potential.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {[
-                { icon: <Users className="w-6 h-6"/>, title: "Expert Faculty", desc: "Highly qualified teachers" },
-                { icon: <BookOpen className="w-6 h-6"/>, title: "Study Material", desc: "Comprehensive notes" },
-                { icon: <Lightbulb className="w-6 h-6"/>, title: "Doubt Solving", desc: "1-on-1 sessions" },
-                { icon: <CheckCircle className="w-6 h-6"/>, title: "Weekly Tests", desc: "Regular assessment" },
-                { icon: <TrendingUp className="w-6 h-6"/>, title: "Performance Track", desc: "Detailed analysis" },
-                { icon: <ShieldCheck className="w-6 h-6"/>, title: "Parent Updates", desc: "Regular PTMs" },
-                { icon: <Map className="w-6 h-6"/>, title: "Career Guidance", desc: "Future planning" },
-                { icon: <Trophy className="w-6 h-6"/>, title: "Scholarships", desc: "Merit-based support" }
-              ].map((item, i) => (
-                <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }} className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 transition-colors">
-                  <div className="w-12 h-12 rounded-xl bg-secondary/20 text-secondary flex items-center justify-center mb-4">
-                    {item.icon}
-                  </div>
-                  <h3 className="text-white font-bold mb-2">{item.title}</h3>
-                  <p className="text-white/60 text-sm">{item.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* RESULTS SHOWCASE */}
-        <section id="results" className="py-24 bg-white relative">
+        {/* RESULTS SECTION */}
+        <section id="results" className="py-24 bg-white">
           <div className="container mx-auto px-4 md:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
               <div className="max-w-2xl">
-                <div className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary font-bold text-sm mb-4 uppercase tracking-wider">
-                  Our Pride
+                <div className="inline-block px-4 py-1.5 rounded-full bg-yellow-100 text-yellow-800 font-bold text-sm mb-4 uppercase tracking-wider flex items-center w-max gap-2">
+                  <Medal className="w-4 h-4" /> Hall of Fame
                 </div>
-                <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-4">
-                  Results That Speak
+                <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-6">
+                  Our Pride. Our Achievers.
                 </h2>
                 <p className="text-lg text-muted-foreground">
-                  Consistent top ranks across Board Exams, JEE, and NEET year after year.
+                  The results speak for themselves. Meet our students who secured top ranks in various examinations.
                 </p>
               </div>
-              <Button variant="outline" className="shrink-0 rounded-full font-bold border-2 border-primary/20 text-primary hover:bg-primary hover:text-white">
+              <Button variant="outline" className="rounded-full border-2 border-primary/20 text-primary font-bold shrink-0 hidden md:flex">
                 View All Results
               </Button>
             </div>
 
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="grid md:grid-cols-4 gap-6"
-            >
-              <TopperCard name="Rohan Patil" score="98.5%" exam="12th Science" initials="RP" year="2024" color="bg-blue-600" />
-              <TopperCard name="Sneha Deshmukh" score="99.2 PR" exam="JEE Main" initials="SD" year="2024" color="bg-indigo-600" />
-              <TopperCard name="Aryan Kadam" score="650/720" exam="NEET" initials="AK" year="2024" color="bg-emerald-600" />
-              <TopperCard name="Priya Jadhav" score="97.8%" exam="10th Board" initials="PJ" year="2024" color="bg-orange-500" />
-            </motion.div>
+            <div className="flex overflow-x-auto pb-8 -mx-4 px-4 snap-x snap-mandatory gap-6 scrollbar-hide">
+              <div className="snap-center shrink-0">
+                <TopperCard name="Aarav Patel" score="98.5%" exam="HSC Board" year="2023" initials="AP" color="#3b82f6" />
+              </div>
+              <div className="snap-center shrink-0">
+                <TopperCard name="Neha Sharma" score="99.2%" exam="SSC Board" year="2023" initials="NS" color="#10b981" />
+              </div>
+              <div className="snap-center shrink-0">
+                <TopperCard name="Rohan Deshmukh" score="99.8 PR" exam="MHT-CET" year="2023" initials="RD" color="#f97316" />
+              </div>
+              <div className="snap-center shrink-0">
+                <TopperCard name="Priya Singh" score="685/720" exam="NEET" year="2023" initials="PS" color="#8b5cf6" />
+              </div>
+              <div className="snap-center shrink-0">
+                <TopperCard name="Aditya Kumar" score="99.1 PR" exam="JEE Main" year="2023" initials="AK" color="#ec4899" />
+              </div>
+            </div>
+            
+            <div className="mt-8 text-center md:hidden">
+              <Button variant="outline" className="rounded-full border-2 border-primary/20 text-primary font-bold w-full">
+                View All Results
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -526,161 +586,115 @@ export default function Home() {
         <section id="faculty" className="py-24 bg-slate-50 relative">
           <div className="container mx-auto px-4 md:px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <div className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-bold text-sm mb-4 uppercase tracking-wider">
-                Expert Mentors
+              <div className="inline-block px-4 py-1.5 rounded-full bg-primary/5 text-primary font-bold text-sm mb-4 uppercase tracking-wider">
+                Our Mentors
               </div>
               <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-6">
                 Learn from the Best
               </h2>
               <p className="text-lg text-muted-foreground">
-                Our core strength lies in our highly qualified and experienced teaching faculty.
+                Our faculty members are highly qualified professionals dedicated to student success and academic excellence.
               </p>
             </div>
 
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="grid md:grid-cols-4 gap-6"
-            >
-              <FacultyCard
-                name="Rahul Pawar"
-                subject="Mathematics"
-                exp="15+ Years"
-                image="https://images.unsplash.com/photo-1566753323558-f4e0952af115?w=400&h=400&fit=crop&auto=format"
-                color="bg-blue-900"
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              <FacultyCard 
+                name="Rahul Pawar" 
+                subject="Mathematics" 
+                exp="15+ Years" 
+                initials="RP" 
+                gradient="from-blue-500 to-indigo-600" 
               />
-              <FacultyCard
-                name="Amit Sharma"
-                subject="Physics"
-                exp="12+ Years"
-                image="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop&auto=format"
-                color="bg-indigo-700"
+              <FacultyCard 
+                name="Amit Sharma" 
+                subject="Physics" 
+                exp="12+ Years" 
+                initials="AS" 
+                gradient="from-purple-500 to-blue-600" 
               />
-              <FacultyCard
-                name="Pooja Joshi"
-                subject="Chemistry"
-                exp="10+ Years"
-                image="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&h=400&fit=crop&auto=format"
-                color="bg-emerald-700"
+              <FacultyCard 
+                name="Pooja Joshi" 
+                subject="Chemistry" 
+                exp="10+ Years" 
+                initials="PJ" 
+                gradient="from-emerald-500 to-teal-600" 
               />
-              <FacultyCard
-                name="Kiran Desai"
-                subject="Biology"
-                exp="8+ Years"
-                image="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=400&h=400&fit=crop&auto=format"
-                color="bg-orange-600"
+              <FacultyCard 
+                name="Kiran Desai" 
+                subject="Biology" 
+                exp="8+ Years" 
+                initials="KD" 
+                gradient="from-orange-500 to-red-500" 
               />
-            </motion.div>
-          </div>
-        </section>
-
-        {/* GALLERY SECTION */}
-        <section id="gallery" className="py-24 bg-white relative">
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <div className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary font-bold text-sm mb-4 uppercase tracking-wider">
-                Life at Pawar Coaching
-              </div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-6">
-                Institute Gallery
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                Glimpses of our classrooms, seminars, and student activities.
-              </p>
-            </div>
-
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            >
-              <div className="lg:col-span-2">
-                <GalleryImage
-                  category="Classroom"
-                  title="Interactive Sessions"
-                  image="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=900&h=600&fit=crop&auto=format"
-                  color="bg-gradient-to-br from-blue-500 to-indigo-700"
-                />
-              </div>
-              <GalleryImage
-                category="Seminar"
-                title="Career Guidance"
-                image="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=500&fit=crop&auto=format"
-                color="bg-gradient-to-br from-emerald-500 to-teal-700"
-              />
-              <GalleryImage
-                category="Activities"
-                title="Doubt Clearing"
-                image="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&h=500&fit=crop&auto=format"
-                color="bg-gradient-to-br from-orange-400 to-red-500"
-              />
-              <div className="lg:col-span-2">
-                <GalleryImage
-                  category="Campus"
-                  title="Modern Infrastructure"
-                  image="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&h=500&fit=crop&auto=format"
-                  color="bg-gradient-to-br from-primary to-blue-900"
-                />
-              </div>
-            </motion.div>
-            
-            <div className="mt-12 text-center">
-              <Button variant="outline" className="rounded-full px-8 h-12 text-base font-bold border-2 border-primary/20 text-primary hover:border-primary">
-                View Full Gallery
-              </Button>
             </div>
           </div>
         </section>
 
-        {/* SMART LEARNING / FEATURES */}
-        <section className="py-24 bg-slate-50 relative border-y border-gray-100">
+        {/* SMART LEARNING SECTION */}
+        <section className="py-24 bg-white overflow-hidden">
           <div className="container mx-auto px-4 md:px-6">
-            <div className="grid md:grid-cols-2 gap-16 items-center">
-              <div>
+            <div className="grid lg:grid-cols-2 gap-16 items-center">
+              <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+                <div className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary font-bold text-sm mb-4 uppercase tracking-wider flex items-center w-max gap-2">
+                  <Lightbulb className="w-4 h-4" /> Smart Methodology
+                </div>
                 <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-6">
-                  Smart Learning for <br/>Modern Education
+                  We focus on understanding, not cramming.
                 </h2>
-                <p className="text-lg text-muted-foreground mb-10">
-                  We blend traditional teaching methods with modern technology to provide an unparalleled learning experience.
+                <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
+                  Our teaching methodology is designed to build a strong conceptual foundation, making it easier for students to tackle any question, no matter how complex.
                 </p>
-                <div className="space-y-8">
+
+                <div className="relative pl-12 space-y-10">
+                  <div className="absolute left-4 top-2 bottom-2 w-0.5 bg-gray-100 rounded-full">
+                    <motion.div 
+                      className="absolute top-0 w-full bg-secondary"
+                      initial={{ height: "0%" }}
+                      whileInView={{ height: "100%" }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.5, ease: "easeInOut" }}
+                    />
+                  </div>
+
                   {[
-                    { title: "Digital Classrooms", desc: "Interactive smart boards for visual learning.", icon: <PlayCircle className="w-6 h-6"/> },
-                    { title: "Personal Mentorship", desc: "1-on-1 guidance for academic and emotional support.", icon: <HeartHandshake className="w-6 h-6"/> },
-                    { title: "Comprehensive Notes", desc: "Printed & digital study material curated by experts.", icon: <BookMarked className="w-6 h-6"/> },
-                  ].map((feat, i) => (
-                    <motion.div key={i} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="flex gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-primary/5 flex items-center justify-center text-primary shrink-0">
-                        {feat.icon}
+                    { title: "Concept Clarity", desc: "Breaking down complex topics into easy-to-understand concepts." },
+                    { title: "Application & Practice", desc: "Extensive problem-solving sessions to apply learned concepts." },
+                    { title: "Performance Analysis", desc: "Regular testing and personalized feedback to improve scores." }
+                  ].map((item, i) => (
+                    <div key={i} className="relative">
+                      <div className="absolute -left-[54px] top-1 w-8 h-8 rounded-full bg-white border-2 border-secondary text-secondary font-bold flex items-center justify-center text-sm shadow-[0_0_10px_rgba(234,88,12,0.3)] z-10">
+                        {i + 1}
                       </div>
-                      <div>
-                        <h4 className="text-xl font-bold text-primary mb-1">{feat.title}</h4>
-                        <p className="text-muted-foreground text-sm leading-relaxed">{feat.desc}</p>
-                      </div>
-                    </motion.div>
+                      <h4 className="text-xl font-display font-bold text-primary mb-2">{item.title}</h4>
+                      <p className="text-muted-foreground text-sm">{item.desc}</p>
+                    </div>
                   ))}
                 </div>
-              </div>
-              <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="relative">
-                <div className="aspect-square rounded-[3rem] overflow-hidden shadow-2xl border border-gray-100">
+              </motion.div>
+
+              <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="relative">
+                <div className="aspect-[4/3] rounded-3xl overflow-hidden relative shadow-2xl border-4 border-gray-50">
                   <img
-                    src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=700&h=700&fit=crop&auto=format"
-                    alt="Smart classroom at Pawar Coaching Classes"
+                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&h=600&fit=crop&auto=format"
+                    alt="Students studying"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" />
-                  <div className="absolute bottom-6 left-6 right-6">
-                    <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 flex items-center gap-3">
-                      <Sparkles className="w-8 h-8 text-secondary flex-shrink-0" />
-                      <div>
-                        <div className="font-bold text-primary text-sm">Modern Infrastructure</div>
-                        <div className="text-xs text-muted-foreground">Equipped for success</div>
-                      </div>
+                  <div className="absolute inset-0 bg-primary/20 mix-blend-multiply" />
+                  
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-20 h-20 bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center cursor-pointer hover:scale-110 transition-transform shadow-2xl border border-white/50">
+                      <PlayCircle className="w-10 h-10 text-white" />
                     </div>
+                  </div>
+                </div>
+
+                <div className="absolute -bottom-6 -left-6 bg-white p-5 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-4">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                    <TrendingUp className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-lg text-primary">Continuous Growth</div>
+                    <div className="text-sm text-muted-foreground">Tracked Performance</div>
                   </div>
                 </div>
               </motion.div>
@@ -688,31 +702,54 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ADMISSION PROCESS */}
-        <section className="py-24 bg-primary relative text-white">
-          <div className="container mx-auto px-4 md:px-6 relative z-10">
+        {/* GALLERY SECTION */}
+        <section id="gallery" className="py-24 bg-slate-900 text-white relative">
+          <div className="container mx-auto px-4 md:px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">Simple Admission Process</h2>
-              <p className="text-lg text-white/70">Start your journey to excellence in 4 easy steps.</p>
+              <div className="inline-block px-4 py-1.5 rounded-full bg-white/10 text-white font-bold text-sm mb-4 uppercase tracking-wider">
+                Life at Pawar Coaching
+              </div>
+              <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
+                Campus Gallery
+              </h2>
+              <p className="text-lg text-white/60">
+                A glimpse into our modern classrooms, interactive sessions, and student life.
+              </p>
             </div>
-            
-            <div className="grid md:grid-cols-4 gap-8 relative">
-              <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-white/10 -translate-y-1/2"></div>
-              
-              {[
-                { step: "01", title: "Inquiry", desc: "Fill the form or call us to understand our courses." },
-                { step: "02", title: "Counseling", desc: "Attend a free session to find the right fit." },
-                { step: "03", title: "Enrollment", desc: "Submit documents and secure your seat." },
-                { step: "04", title: "Learning", desc: "Begin your classes and path to success." }
-              ].map((item, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="relative z-10 flex flex-col items-center text-center">
-                  <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-white font-bold text-xl mb-6 shadow-[0_0_0_8px_rgba(255,255,255,0.1)]">
-                    {item.step}
-                  </div>
-                  <h4 className="text-xl font-bold mb-2">{item.title}</h4>
-                  <p className="text-white/60 text-sm">{item.desc}</p>
-                </motion.div>
-              ))}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-[800px] lg:h-[600px]">
+              <div className="lg:col-span-2 h-full">
+                <GalleryImage 
+                  category="Classroom" 
+                  title="Interactive Sessions" 
+                  image="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&h=600&fit=crop&auto=format" 
+                  color="bg-blue-500" 
+                />
+              </div>
+              <div className="h-full">
+                <GalleryImage 
+                  category="Mentorship" 
+                  title="Career Guidance" 
+                  image="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&h=800&fit=crop&auto=format" 
+                  color="bg-purple-500" 
+                />
+              </div>
+              <div className="h-full">
+                <GalleryImage 
+                  category="Support" 
+                  title="Doubt Clearing" 
+                  image="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&h=800&fit=crop&auto=format" 
+                  color="bg-orange-500" 
+                />
+              </div>
+              <div className="lg:col-span-2 h-full">
+                <GalleryImage 
+                  category="Facilities" 
+                  title="Modern Infrastructure" 
+                  image="https://images.unsplash.com/photo-1544531585-9847b68c8c86?w=800&h=600&fit=crop&auto=format" 
+                  color="bg-emerald-500" 
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -721,160 +758,185 @@ export default function Home() {
         <section className="py-24 bg-slate-50 relative overflow-hidden">
           <div className="container mx-auto px-4 md:px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
+              <div className="inline-block px-4 py-1.5 rounded-full bg-primary/5 text-primary font-bold text-sm mb-4 uppercase tracking-wider">
+                Student Stories
+              </div>
               <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-6">
-                What Parents & Students Say
+                Hear From Our Students
               </h2>
             </div>
-            
-            <div className="overflow-hidden" ref={emblaRef}>
-              <div className="flex gap-6 -ml-4 pl-4">
-                {[
-                  { name: "Sanjay Deshmukh", role: "Parent", text: "The personalized attention my daughter received helped her score 95% in 10th boards. Highly recommend Pawar Classes." },
-                  { name: "Aditi Sharma", role: "JEE Aspirant", text: "The doubt solving sessions and mock tests are exactly what you need for JEE. The teachers are always available to help." },
-                  { name: "Ramesh Patil", role: "Parent", text: "Very professional environment. The regular parent-teacher meetings kept us informed about our son's progress." },
-                  { name: "Vikram Singh", role: "Medical Student", text: "Biology concepts were made so easy. The NEET test series simulated the real exam perfectly." }
-                ].map((testimonial, i) => (
-                  <div key={i} className="flex-[0_0_85%] min-w-0 md:flex-[0_0_400px] pl-4">
-                    <div className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 h-full flex flex-col justify-between">
-                      <div>
-                        <div className="flex text-yellow-400 mb-6">
-                          {[1,2,3,4,5].map(star => <Star key={star} className="w-5 h-5 fill-current" />)}
-                        </div>
-                        <p className="text-muted-foreground italic mb-6 leading-relaxed">"{testimonial.text}"</p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold">
-                          {testimonial.name.split(' ').map(n=>n[0]).join('')}
-                        </div>
-                        <div>
-                          <div className="font-bold text-primary">{testimonial.name}</div>
-                          <div className="text-sm text-secondary font-medium">{testimonial.role}</div>
+
+            <div className="max-w-4xl mx-auto relative px-12">
+               <button onClick={() => emblaApi?.scrollPrev()} className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md text-primary hover:bg-secondary hover:text-white transition-colors z-10">
+                 <ChevronLeft className="w-5 h-5" />
+               </button>
+               <button onClick={() => emblaApi?.scrollNext()} className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md text-primary hover:bg-secondary hover:text-white transition-colors z-10">
+                 <ChevronRight className="w-5 h-5" />
+               </button>
+
+              <div className="overflow-hidden" ref={emblaRef}>
+                <div className="flex touch-pan-y">
+                  {[
+                    { name: "Rahul Deshmukh", text: "The foundation course completely changed my approach to studying. The concept clarity helped me crack NTSE easily.", role: "Foundation Batch" },
+                    { name: "Sneha Patil", text: "Regular mock tests and personal attention from faculty were crucial for my NEET preparation. Highly recommended!", role: "NEET Batch" },
+                    { name: "Vikram Singh", text: "The study material is top-notch. It covers everything from basic board level to advanced JEE questions.", role: "JEE Batch" }
+                  ].map((testimonial, i) => (
+                    <div key={i} className="flex-[0_0_100%] min-w-0 pl-4">
+                      <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl shadow-gray-200/50 border border-gray-100 text-center relative">
+                        <Quote className="w-12 h-12 text-secondary/20 absolute top-8 left-8" />
+                        <p className="text-xl md:text-2xl text-primary/80 font-medium italic mb-8 relative z-10 leading-relaxed">"{testimonial.text}"</p>
+                        <div className="flex items-center justify-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold font-display text-lg">
+                            {testimonial.name.split(" ").map(n => n[0]).join("")}
+                          </div>
+                          <div className="text-left">
+                            <h4 className="font-bold text-primary">{testimonial.name}</h4>
+                            <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+              <div className="flex justify-center gap-2 mt-8">
+                 {[0,1,2].map(i => (
+                    <button 
+                      key={i} 
+                      onClick={() => emblaApi?.scrollTo(i)} 
+                      className={`w-3 h-3 rounded-full transition-colors ${activeTestimonial === i ? 'bg-secondary' : 'bg-gray-300'}`}
+                    />
+                 ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* FAQ & CONTACT FORMS */}
-        <section id="contact" className="py-24 bg-white relative">
+        {/* ADMISSION PROCESS */}
+        <section className="py-24 bg-white border-y border-gray-100 relative">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-4xl md:text-5xl font-display font-bold text-primary mb-6">
+                Simple Admission Process
+              </h2>
+              <p className="text-lg text-muted-foreground">
+                Start your journey towards academic excellence in four simple steps.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+              <div className="hidden lg:block absolute top-10 left-[10%] right-[10%] h-0.5 bg-gray-100">
+                <motion.div 
+                  initial={{ width: "0%" }} 
+                  whileInView={{ width: "100%" }} 
+                  viewport={{ once: true }} 
+                  transition={{ duration: 1.5, ease: "easeInOut" }} 
+                  className="h-full bg-secondary"
+                />
+              </div>
+
+              {[
+                { step: "01", title: "Counseling", desc: "Free career counseling session with experts." },
+                { step: "02", title: "Assessment", desc: "Aptitude test to understand student's current level." },
+                { step: "03", title: "Enrollment", desc: "Batch allocation and fee payment process." },
+                { step: "04", title: "Commencement", desc: "Start attending classes and access materials." }
+              ].map((item, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="relative text-center group">
+                  <div className="w-20 h-20 mx-auto bg-white border-4 border-gray-50 rounded-full flex items-center justify-center mb-6 relative z-10 shadow-lg shadow-gray-200/50 group-hover:border-secondary transition-colors relative">
+                    <motion.div 
+                      initial={{ scale: 0.8, opacity: 0 }} 
+                      whileInView={{ scale: 1, opacity: 1 }} 
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.1 + 0.3 }}
+                      className="absolute inset-0 bg-secondary/10 rounded-full animate-ping"
+                    />
+                    <span className="text-2xl font-display font-bold text-primary">{item.step}</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-primary mb-2">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ & CONTACT SECTION */}
+        <section id="contact" className="py-24 bg-slate-50 relative">
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid lg:grid-cols-2 gap-16">
               
               {/* FAQs */}
               <div>
-                <div className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary font-bold text-sm mb-4 uppercase tracking-wider">
+                <div className="inline-block px-4 py-1.5 rounded-full bg-primary/5 text-primary font-bold text-sm mb-4 uppercase tracking-wider">
                   Got Questions?
                 </div>
-                <h2 className="text-3xl md:text-4xl font-display font-bold text-primary mb-8">
+                <h2 className="text-4xl font-display font-bold text-primary mb-8">
                   Frequently Asked Questions
                 </h2>
-                
-                <Accordion type="single" collapsible className="w-full">
+
+                <Accordion type="single" collapsible className="w-full space-y-4">
                   {[
-                    { q: "What are the batch timings?", a: "We have both morning and evening batches to suit school timings. Specific batch timings will be shared during counseling." },
-                    { q: "Do you provide study material?", a: "Yes, comprehensive study material, printed notes, and question banks are provided for all subjects." },
-                    { q: "What is the batch size?", a: "We strictly maintain small batch sizes of 30-40 students to ensure personalized attention." },
-                    { q: "Can I take a demo lecture?", a: "Yes, you can attend up to 2 free demo lectures before making a decision." },
-                    { q: "How are parents updated about progress?", a: "We conduct regular Parent-Teacher Meetings (PTMs) and send SMS updates regarding attendance and test scores." }
+                    { q: "What are the batch timings?", a: "We offer both morning and evening batches to suit school/college timings. Specific batch timings are provided during enrollment." },
+                    { q: "Is transportation facility available?", a: "We do not provide transportation, but our institute is centrally located near Ashok Stambh and easily accessible by public transport." },
+                    { q: "Do you provide printed study material?", a: "Yes, comprehensive printed study material, notes, and question banks are provided to all enrolled students." },
+                    { q: "How is the performance tracked?", a: "We conduct weekly tests and provide detailed performance analytics to parents via our student portal/app." },
+                    { q: "Are demo classes available?", a: "Yes, we offer up to 2 days of free demo classes for students to experience our teaching methodology." }
                   ].map((faq, i) => (
-                    <AccordionItem key={i} value={`item-${i}`} className="border-b border-gray-100 py-2">
-                      <AccordionTrigger className="text-left font-bold text-primary hover:text-secondary data-[state=open]:text-secondary">
+                    <AccordionItem key={i} value={`item-${i}`} className="bg-white border border-gray-100 rounded-2xl px-6 py-2 shadow-sm overflow-hidden data-[state=open]:border-l-4 data-[state=open]:border-l-secondary transition-all">
+                      <AccordionTrigger className="text-left font-bold text-primary hover:no-underline py-4 text-lg">
                         {faq.q}
                       </AccordionTrigger>
-                      <AccordionContent className="text-muted-foreground leading-relaxed pt-2 pb-4">
+                      <AccordionContent className="text-muted-foreground leading-relaxed pb-4">
                         {faq.a}
                       </AccordionContent>
                     </AccordionItem>
                   ))}
                 </Accordion>
-                
-                {/* Find Us */}
-                <div className="mt-12">
-                  <h3 className="text-xl font-bold text-primary mb-6">Find Us</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
-                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                        <MapPin className="w-5 h-5 text-secondary" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-primary text-sm mb-0.5">Address</p>
-                        <p className="text-muted-foreground text-sm">Near Ashok Stambh, Nashik,<br />Maharashtra, India — 422001</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
-                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                        <Phone className="w-5 h-5 text-secondary" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-primary text-sm mb-0.5">Phone</p>
-                        <p className="text-muted-foreground text-sm">+91 98765 43210</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
-                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                        <Mail className="w-5 h-5 text-secondary" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-primary text-sm mb-0.5">Email</p>
-                        <p className="text-muted-foreground text-sm">info@pawarcoaching.com</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4 bg-slate-50 rounded-2xl p-4 border border-gray-100">
-                      <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center flex-shrink-0">
-                        <Clock className="w-5 h-5 text-secondary" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-primary text-sm mb-0.5">Timings</p>
-                        <p className="text-muted-foreground text-sm">Monday – Saturday: 7:00 AM – 10:00 PM</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
 
-              {/* Contact Form Box (Tabbed) */}
-              <div className="bg-slate-50 p-8 md:p-10 rounded-[2.5rem] border border-gray-100 shadow-2xl h-fit">
+              {/* Forms */}
+              <div className="bg-white rounded-[2.5rem] p-8 md:p-10 shadow-2xl border border-gray-100">
                 <Tabs defaultValue="demo" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 mb-8 bg-white rounded-xl p-1 shadow-sm">
-                    <TabsTrigger value="demo" className="rounded-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">Free Demo</TabsTrigger>
-                    <TabsTrigger value="inquiry" className="rounded-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">Admission Inquiry</TabsTrigger>
+                  <TabsList className="grid w-full grid-cols-2 mb-8 bg-slate-100 p-1.5 rounded-2xl">
+                    <TabsTrigger value="demo" className="rounded-xl font-bold py-3 data-[state=active]:bg-white data-[state=active]:text-secondary data-[state=active]:shadow-sm">Book Demo</TabsTrigger>
+                    <TabsTrigger value="inquiry" className="rounded-xl font-bold py-3 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">Inquiry</TabsTrigger>
                   </TabsList>
                   
                   {/* Demo Form */}
                   <TabsContent value="demo">
                     {demoSubmitted ? (
                       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-10">
-                        <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+                        <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5 relative">
                           <CheckCircle2 className="w-10 h-10 text-green-600" />
+                          <motion.div animate={{ rotate: 180, scale: [1, 1.2, 1] }} transition={{ duration: 1 }} className="absolute -top-2 -right-2">
+                             <Sparkles className="w-6 h-6 text-green-400" />
+                          </motion.div>
                         </div>
-                        <h3 className="text-2xl font-display font-bold text-green-700 mb-2">Demo Class Booked!</h3>
+                        <h3 className="text-2xl font-display font-bold text-primary mb-2">Demo Request Received!</h3>
                         <p className="text-muted-foreground mb-1">Thank you, <strong>{demoName}</strong>!</p>
-                        <p className="text-sm text-muted-foreground">We'll confirm your free demo session via call within 24 hours.</p>
+                        <p className="text-sm text-muted-foreground">We will contact you at <strong>{demoPhone}</strong> to schedule your demo class.</p>
                         <button onClick={() => { setDemoSubmitted(false); setDemoName(""); setDemoPhone(""); }} className="mt-6 text-sm text-secondary font-semibold hover:underline">Book another demo</button>
                       </motion.div>
                     ) : (
                       <>
-                        <h3 className="text-2xl font-display font-bold text-primary mb-2">Book a Free Demo</h3>
-                        <p className="text-muted-foreground text-sm mb-8">Experience our teaching methodology before you join.</p>
+                        <h3 className="text-2xl font-display font-bold text-primary mb-2">Request Free Demo</h3>
+                        <p className="text-muted-foreground text-sm mb-8">Experience our teaching methodology before you enroll.</p>
                         
                         <form className="space-y-5" onSubmit={handleDemoSubmit}>
                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Student Name *</label>
-                            <Input value={demoName} onChange={e => setDemoName(e.target.value)} placeholder="Enter student name" className="rounded-xl h-12 bg-white" required />
+                            <Input value={demoName} onChange={e => setDemoName(e.target.value)} placeholder="Enter full name" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" required />
                           </div>
-                          <div className="space-y-2">
-                            <label className="text-sm font-semibold text-primary">Phone Number *</label>
-                            <Input value={demoPhone} onChange={e => setDemoPhone(e.target.value)} placeholder="Enter mobile number" className="rounded-xl h-12 bg-white" required />
-                          </div>
+                          
                           <div className="grid grid-cols-2 gap-5">
                             <div className="space-y-2">
-                              <label className="text-sm font-semibold text-primary">Class</label>
+                              <label className="text-sm font-semibold text-primary">Phone Number *</label>
+                              <Input value={demoPhone} onChange={e => setDemoPhone(e.target.value)} placeholder="10-digit number" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" required />
+                            </div>
+                            <div className="space-y-2">
+                              <label className="text-sm font-semibold text-primary">Standard</label>
                               <Select>
-                                <SelectTrigger className="rounded-xl h-12 bg-white">
+                                <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white">
                                   <SelectValue placeholder="Select class" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -886,23 +948,9 @@ export default function Home() {
                                 </SelectContent>
                               </Select>
                             </div>
-                            <div className="space-y-2">
-                              <label className="text-sm font-semibold text-primary">Course</label>
-                              <Select>
-                                <SelectTrigger className="rounded-xl h-12 bg-white">
-                                  <SelectValue placeholder="Select course" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="boards">State/CBSE Boards</SelectItem>
-                                  <SelectItem value="jee">JEE Main & Adv</SelectItem>
-                                  <SelectItem value="neet">NEET Preparation</SelectItem>
-                                  <SelectItem value="cet">MHT-CET</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
                           </div>
 
-                          <Button type="submit" className="w-full h-14 rounded-xl text-base font-bold bg-secondary hover:bg-secondary/90 shadow-xl shadow-secondary/20 mt-4">
+                          <Button type="submit" className="w-full h-14 rounded-xl text-base font-bold bg-secondary hover:bg-secondary/90 shadow-[0_8px_30px_rgb(234,88,12,0.3)] mt-4">
                             Book Free Demo
                           </Button>
                         </form>
@@ -914,8 +962,11 @@ export default function Home() {
                   <TabsContent value="inquiry">
                     {inquirySubmitted ? (
                       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-10">
-                        <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-5">
+                        <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-5 relative">
                           <CheckCircle2 className="w-10 h-10 text-blue-600" />
+                          <motion.div animate={{ rotate: -180, scale: [1, 1.2, 1] }} transition={{ duration: 1 }} className="absolute -top-2 -right-2">
+                             <Sparkles className="w-6 h-6 text-blue-400" />
+                          </motion.div>
                         </div>
                         <h3 className="text-2xl font-display font-bold text-primary mb-2">Query Submitted!</h3>
                         <p className="text-muted-foreground mb-1">Thank you, <strong>{inquiryName}</strong>!</p>
@@ -931,21 +982,21 @@ export default function Home() {
                           <div className="grid grid-cols-2 gap-5">
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-primary">Name *</label>
-                              <Input value={inquiryName} onChange={e => setInquiryName(e.target.value)} placeholder="Your name" className="rounded-xl h-12 bg-white" required />
+                              <Input value={inquiryName} onChange={e => setInquiryName(e.target.value)} placeholder="Your name" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" required />
                             </div>
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-primary">Phone *</label>
-                              <Input value={inquiryPhone} onChange={e => setInquiryPhone(e.target.value)} placeholder="Your number" className="rounded-xl h-12 bg-white" required />
+                              <Input value={inquiryPhone} onChange={e => setInquiryPhone(e.target.value)} placeholder="Your number" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" required />
                             </div>
                           </div>
                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Email Address</label>
-                            <Input type="email" placeholder="Your email" className="rounded-xl h-12 bg-white" />
+                            <Input type="email" placeholder="Your email" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" />
                           </div>
                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Interested Course</label>
                             <Select>
-                              <SelectTrigger className="rounded-xl h-12 bg-white">
+                              <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white">
                                 <SelectValue placeholder="Select course" />
                               </SelectTrigger>
                               <SelectContent>
@@ -959,7 +1010,7 @@ export default function Home() {
                           </div>
                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Message</label>
-                            <Textarea placeholder="How can we help?" className="rounded-xl min-h-[100px] bg-white resize-none" />
+                            <Textarea placeholder="How can we help?" className="rounded-xl min-h-[100px] bg-slate-50 border-gray-200 focus:bg-white resize-none" />
                           </div>
 
                           <Button type="submit" className="w-full h-14 rounded-xl text-base font-bold bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 mt-4">
@@ -981,8 +1032,8 @@ export default function Home() {
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid md:grid-cols-4 gap-12 mb-16">
               <div className="col-span-1 md:col-span-1">
-                <a href="#" className="flex items-center gap-2 mb-6">
-                  <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-white font-display font-bold text-xl">
+                <a href="#" className="flex items-center gap-2 mb-6 group">
+                  <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-white font-display font-bold text-xl group-hover:rotate-12 transition-transform">
                     P
                   </div>
                   <div>
@@ -1064,9 +1115,10 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
               onClick={scrollToTop}
-              className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-secondary text-white shadow-xl shadow-secondary/30 flex items-center justify-center hover:bg-secondary/90 transition-colors"
+              className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-secondary text-white shadow-[0_0_20px_rgba(234,88,12,0.5)] flex items-center justify-center hover:bg-secondary/90 transition-colors group"
             >
-              <ChevronUp className="w-6 h-6" />
+              <div className="absolute inset-0 rounded-full animate-ping bg-secondary/30"></div>
+              <ChevronUp className="w-6 h-6 group-hover:-translate-y-1 transition-transform relative z-10" />
             </motion.button>
           )}
         </AnimatePresence>
