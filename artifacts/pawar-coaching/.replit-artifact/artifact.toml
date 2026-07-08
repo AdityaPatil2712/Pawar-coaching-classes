@@ -19,7 +19,7 @@ run = "pnpm --filter @workspace/pawar-coaching run dev"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/pawar-coaching", "run", "build" ]
-publicDir = "artifacts/pawar-coaching/dist/public"
+publicDir = "artifacts/pawar-coaching/dist"
 serve = "static"
 
 [[services.production.rewrites]]
