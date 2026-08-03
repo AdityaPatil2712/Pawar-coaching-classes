@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Link } from "wouter";
 import { 
-  BookOpen, GraduationCap, Users, Trophy, Target, CheckCircle2, ArrowRight,
+  BookOpen, GraduationCap, Users, Trophy, Target, ArrowRight,
   Menu, X, ChevronRight, Phone, Mail, MapPin, Clock, Facebook, Instagram, Twitter, Youtube,
-  Quote, Star, ChevronUp, CheckCircle, Lightbulb, TrendingUp, ShieldCheck, Map,
-  PlayCircle, Medal, HeartHandshake, Sparkles, BookMarked, Maximize2, ChevronLeft
+  Quote, Star, ChevronUp, CheckCircle, Lightbulb, TrendingUp,
+  Medal, Sparkles, BookMarked, Maximize2, ChevronLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,7 @@ const staggerContainer = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const AnimatedCounter = ({ from = 0, to, duration = 2 }: { from?: number; to: number; duration?: number }) => {
+const AnimatedCounter = ({ from = 0, to, duration = 2, decimals = 0 }: { from?: number; to: number; duration?: number; decimals?: number }) => {
   const [count, setCount] = useState(from);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
@@ -45,14 +45,14 @@ const AnimatedCounter = ({ from = 0, to, duration = 2 }: { from?: number; to: nu
           setCount(end);
           clearInterval(timer);
         } else {
-          setCount(Math.round(start));
+          setCount(Number(start.toFixed(decimals)));
         }
       }, incrementTime);
       return () => clearInterval(timer);
     }
-  }, [inView, to, from, duration]);
+  }, [inView, to, from, duration, decimals]);
 
-  return <span ref={ref}>{count}</span>;
+  return <span ref={ref}>{count.toFixed(decimals)}</span>;
 };
 
 const TopperCard = ({ name, score, exam, initials, year, color }: { name: string; score: string; exam: string; initials: string; year: string; color: string }) => (
@@ -118,6 +118,8 @@ const GalleryImage = ({ category, title, image, color }: { category: string; tit
   </motion.div>
 );
 
+const WEB3FORMS_ACCESS_KEY = "0cec8208-4200-4ba8-9195-9cf0b76073aa"; // Replace with your actual Web3Forms Access Key (e.g. from web3forms.com)
+
 export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -127,9 +129,13 @@ export default function Home() {
   const [demoName, setDemoName] = useState("");
   const [demoPhone, setDemoPhone] = useState("");
   const [demoPhoneError, setDemoPhoneError] = useState("");
+  const [demoStandard, setDemoStandard] = useState("");
   const [inquiryName, setInquiryName] = useState("");
   const [inquiryPhone, setInquiryPhone] = useState("");
   const [inquiryPhoneError, setInquiryPhoneError] = useState("");
+  const [inquiryEmail, setInquiryEmail] = useState("");
+  const [inquiryCourse, setInquiryCourse] = useState("");
+  const [inquiryMessage, setInquiryMessage] = useState("");
 
   const indianPhoneRegex = /^[6-9]\d{9}$/;
 
@@ -170,7 +176,7 @@ export default function Home() {
     { name: "Contact", href: "#contact" },
   ];
 
-  const handleDemoSubmit = (e: React.FormEvent) => {
+  const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!demoName.trim()) return;
     if (!indianPhoneRegex.test(demoPhone)) {
@@ -178,10 +184,38 @@ export default function Home() {
       return;
     }
     setDemoPhoneError("");
+
+    // Submit to Web3Forms
+    try {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: "New Free Demo Class Booking - Arunav Classes",
+          from_name: "Arunav Classes Website",
+          to_email: "adityapatil27122003@gmail.com",
+          name: demoName,
+          phone: demoPhone,
+          standard: demoStandard || "Not selected"
+        })
+      });
+    } catch (err) {
+      console.error("Web3Forms submission failed:", err);
+    }
+
+    // Trigger WhatsApp Click-To-Chat
+    const whatsappNumber = "8530745215";
+    const message = `Hello Arunav Classes, I would like to book a Free Demo.\n\n*Details*:\n- Name: ${demoName}\n- Phone: ${demoPhone}\n- Standard: ${demoStandard || "Not selected"}`;
+    window.open(`https://api.whatsapp.com/send?phone=91${whatsappNumber}&text=${encodeURIComponent(message)}`, "_blank");
+
     setDemoSubmitted(true);
   };
 
-  const handleInquirySubmit = (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inquiryName.trim()) return;
     if (!indianPhoneRegex.test(inquiryPhone)) {
@@ -189,6 +223,36 @@ export default function Home() {
       return;
     }
     setInquiryPhoneError("");
+
+    // Submit to Web3Forms
+    try {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: "New Admission Inquiry - Arunav Classes",
+          from_name: "Arunav Classes Website",
+          to_email: "adityapatil27122003@gmail.com",
+          name: inquiryName,
+          phone: inquiryPhone,
+          email: inquiryEmail || "Not provided",
+          course: inquiryCourse || "Not selected",
+          message: inquiryMessage || "No message"
+        })
+      });
+    } catch (err) {
+      console.error("Web3Forms submission failed:", err);
+    }
+
+    // Trigger WhatsApp Click-To-Chat
+    const whatsappNumber = "8530745215";
+    const message = `Hello Arunav Classes, I have an inquiry regarding admissions.\n\n*Details*:\n- Name: ${inquiryName}\n- Phone: ${inquiryPhone}\n- Email: ${inquiryEmail || "Not provided"}\n- Interested Course: ${inquiryCourse || "Not selected"}\n- Message: ${inquiryMessage || "No message"}`;
+    window.open(`https://api.whatsapp.com/send?phone=91${whatsappNumber}&text=${encodeURIComponent(message)}`, "_blank");
+
     setInquirySubmitted(true);
   };
 
@@ -198,13 +262,7 @@ export default function Home() {
       <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-white/95 backdrop-blur-md shadow-sm py-3" : "bg-transparent py-5"}`}>
         <div className="container mx-auto px-4 md:px-6 flex items-center justify-between">
           <a href="#" className="flex items-center gap-2 group">
-            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-display font-bold text-xl transform group-hover:rotate-12 transition-transform shadow-lg shadow-primary/20">
-              P
-            </div>
-            <div>
-              <span className="block font-display font-bold text-xl leading-none text-primary">Pawar</span>
-              <span className="block text-[10px] font-bold tracking-widest text-secondary uppercase mt-1">Coaching Classes</span>
-            </div>
+            <img src="/logo.png" alt="Arunav Classes" className="h-10 w-auto object-contain" />
           </a>
 
           <nav className="hidden md:flex items-center gap-8">
@@ -278,11 +336,6 @@ export default function Home() {
           <div className="container mx-auto px-4 md:px-6">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="max-w-2xl">
-                <motion.div variants={fadeUp} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-secondary font-bold text-sm mb-6 shadow-sm border border-secondary/20">
-                  <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-                  Admissions Open for 2026-27
-                </motion.div>
-                
                 <motion.h1 variants={fadeUp} className="text-5xl md:text-6xl lg:text-[4.5rem] font-display font-bold text-primary leading-[1.05] mb-6 tracking-tight">
                   Building Future <br/>
                   <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-secondary via-orange-400 to-secondary bg-[length:200%_auto] animate-shimmer">
@@ -291,7 +344,7 @@ export default function Home() {
                 </motion.h1>
                 
                 <motion.p variants={fadeUp} className="text-lg md:text-xl text-primary/70 mb-8 leading-relaxed max-w-lg font-medium">
-                  Expert guidance for School Boards, JEE, CET, and NEET aspirants in Nashik. We don't just teach; we engineer success.
+                  Expert guidance for 8th to 10th Standards, Boards, and competitive exams in Panchvati & Hirawadi, Nashik. We focus on concept clarity and personal attention.
                 </motion.p>
                 
                 <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
@@ -310,7 +363,7 @@ export default function Home() {
                 <div className="absolute inset-0 rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-white">
                   <img
                     src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=700&fit=crop&auto=format"
-                    alt="Students in classroom at Pawar Coaching Classes"
+                    alt="Students in classroom at Arunav Classes"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-primary/10 to-transparent" />
@@ -334,7 +387,7 @@ export default function Home() {
                 
                 <motion.div animate={{ y: [0, 15, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }} className="absolute -right-4 md:-right-8 bottom-32 glass-card rounded-2xl p-4 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] flex items-center gap-4 border border-white bg-white/95 backdrop-blur-sm">
                   <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-                    <CheckCircle2 className="w-6 h-6" />
+                    <CheckCircle className="w-6 h-6" />
                   </div>
                   <div>
                     <div className="font-bold text-2xl text-primary font-display">95%</div>
@@ -351,14 +404,14 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-gray-100">
               {[
-                { number: 10, suffix: "+", label: "Years Experience" },
-                { number: 5000, suffix: "+", label: "Students Mentored" },
-                { number: 95, suffix: "%", label: "Board Success Rate" },
-                { number: 25, suffix: "+", label: "Expert Faculty" },
+                { number: 4.9, suffix: " ★", label: "Google Rating (166 Reviews)", decimals: 1 },
+                { number: 10, suffix: "+", label: "Years Experience", decimals: 0 },
+                { number: 3000, suffix: "+", label: "Students Mentored", decimals: 0 },
+                { number: 95, suffix: "%", label: "Board Success Rate", decimals: 0 },
               ].map((stat, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="text-center px-4">
                   <h3 className="text-4xl md:text-5xl font-display font-extrabold text-primary mb-2 flex justify-center items-baseline">
-                    <AnimatedCounter to={stat.number} />{stat.suffix}
+                    <AnimatedCounter to={stat.number} decimals={stat.decimals} />{stat.suffix}
                   </h3>
                   <p className="text-sm md:text-base font-semibold text-muted-foreground uppercase tracking-wide">{stat.label}</p>
                 </motion.div>
@@ -376,7 +429,7 @@ export default function Home() {
                    <div className="col-span-2 row-span-2 rounded-[2.5rem] overflow-hidden relative">
                      <img
                        src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700&h=700&fit=crop&auto=format"
-                       alt="Classroom at Pawar Coaching Classes Nashik"
+                       alt="Classroom at Arunav Classes Nashik"
                        className="w-full h-full object-cover"
                      />
                      <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent" />
@@ -396,19 +449,20 @@ export default function Home() {
                   Empowering minds, <br/>shaping futures.
                 </h2>
                 <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                  Located in the heart of Nashik near Ashok Stambh, Pawar Coaching Classes has been the trusted destination for academic excellence. We believe in providing structured, personalized, and result-oriented coaching.
+                  Located at Hirawadi, Panchvati, Arunav Classes has been a trusted education center in Nashik for academic excellence. We believe in providing structured, personalized attention, and result-oriented coaching with highly educated teachers and a supportive ambience.
                 </p>
                 
                 <div className="space-y-4 mb-8">
                   {[
-                    "Small batch sizes for personalized attention",
-                    "Regular mock tests and performance tracking",
-                    "Transparent communication with parents",
-                    "Doubt clearing sessions after regular classes"
+                    "Personal attention and supportive guidance",
+                    "Doubt clearing sessions after regular classes",
+                    "Regular mock tests and progress monitoring",
+                    "Confidence building & career guidance",
+                    "Highly educated teachers and refreshing teaching style"
                   ].map((point, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 className="w-4 h-4 text-green-600" />
+                        <CheckCircle className="w-4 h-4 text-green-600" />
                       </div>
                       <span className="font-medium text-primary/80">{point}</span>
                     </div>
@@ -448,15 +502,15 @@ export default function Home() {
                 {
                   slug: "foundation",
                   title: "Foundation Board",
-                  subtitle: "8th, 9th & 10th Standard",
+                  subtitle: "5th to 10th Standard",
                   icon: <BookOpen className="w-8 h-8 text-white" />,
                   color: "bg-blue-600",
-                  features: ["State & CBSE Boards", "Concept Building", "Regular Assessment", "Career Guidance"],
+                  features: ["Weekly Test", "Special Batches", "Personal Attention", "Dedicated Staff for each subject", "Monthly Progress Report"],
                   description: "Building a strong academic foundation is critical. We focus on clarity of concepts and exam readiness."
                 },
                 {
                   slug: "higher-secondary",
-                  title: "Higher Secondary",
+                  title: "Integrated 11th and 12th Batch",
                   subtitle: "11th & 12th Science",
                   icon: <GraduationCap className="w-8 h-8 text-white" />,
                   color: "bg-indigo-600",
@@ -497,7 +551,7 @@ export default function Home() {
                     {course.features.map((feature, idx) => (
                       <li key={idx} className="flex items-center gap-3 text-sm font-medium text-primary/80">
                         <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-primary shrink-0">
-                          <CheckCircle2 className="w-3 h-3" />
+                          <CheckCircle className="w-3 h-3" />
                         </div>
                         {feature}
                       </li>
@@ -695,13 +749,6 @@ export default function Home() {
                     alt="Students studying"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-primary/20 mix-blend-multiply" />
-                  
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-20 h-20 bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center cursor-pointer hover:scale-110 transition-transform shadow-2xl border border-white/50">
-                      <PlayCircle className="w-10 h-10 text-white" />
-                    </div>
-                  </div>
                 </div>
 
                 <div className="absolute -bottom-6 -left-6 bg-white p-5 rounded-2xl shadow-xl border border-gray-100 flex items-center gap-4">
@@ -723,7 +770,7 @@ export default function Home() {
           <div className="container mx-auto px-4 md:px-6">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <div className="inline-block px-4 py-1.5 rounded-full bg-white/10 text-white font-bold text-sm mb-4 uppercase tracking-wider">
-                Life at Pawar Coaching
+                Life at Arunav Classes
               </div>
               <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
                 Campus Gallery
@@ -733,36 +780,36 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-[800px] lg:h-[600px]">
-              <div className="lg:col-span-2 h-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 h-auto min-h-[400px]">
+              <div className="h-[300px]">
                 <GalleryImage 
                   category="Classroom" 
                   title="Interactive Sessions" 
-                  image="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&h=600&fit=crop&auto=format" 
+                  image="/classroom.png" 
                   color="bg-blue-500" 
                 />
               </div>
-              <div className="h-full">
+              <div className="h-[300px]">
                 <GalleryImage 
                   category="Mentorship" 
                   title="Career Guidance" 
-                  image="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600&h=800&fit=crop&auto=format" 
+                  image="/mentorship.png" 
                   color="bg-purple-500" 
                 />
               </div>
-              <div className="h-full">
+              <div className="h-[300px]">
                 <GalleryImage 
-                  category="Support" 
-                  title="Doubt Clearing" 
-                  image="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&h=800&fit=crop&auto=format" 
+                  category="Awards" 
+                  title="Awards & Honors" 
+                  image="/awards.png" 
                   color="bg-orange-500" 
                 />
               </div>
-              <div className="lg:col-span-2 h-full">
+              <div className="h-[300px]">
                 <GalleryImage 
-                  category="Facilities" 
-                  title="Modern Infrastructure" 
-                  image="https://images.unsplash.com/photo-1544531585-9847b68c8c86?w=800&h=600&fit=crop&auto=format" 
+                  category="Achievers" 
+                  title="Bright Students" 
+                  image="/bright_students.jpg" 
                   color="bg-emerald-500" 
                 />
               </div>
@@ -793,9 +840,26 @@ export default function Home() {
               <div className="overflow-hidden" ref={emblaRef}>
                 <div className="flex touch-pan-y">
                   {[
-                    { name: "Rahul Deshmukh", text: "The foundation course completely changed my approach to studying. The concept clarity helped me crack NTSE easily.", role: "Foundation Batch" },
-                    { name: "Sneha Patil", text: "Regular mock tests and personal attention from faculty were crucial for my NEET preparation. Highly recommended!", role: "NEET Batch" },
-                    { name: "Vikram Singh", text: "The study material is top-notch. It covers everything from basic board level to advanced JEE questions.", role: "JEE Batch" }
+                    {
+                      name: "Diya Avare",
+                      text: "Studying at Arunav Classes was an amazing experience. The teachers explain every topic in a very simple and clear way. The weekly tests and personal attention helped me score 96.60% in my 10th Std Board exams!",
+                      role: "10th Std (96.60%)"
+                    },
+                    { 
+                      name: "Mrunal Sarangdhar", 
+                      text: "Arunav class is truly one of the best class. The teachers here are very supportive and always think about the students’ future. They explain every topic in a simple and effective way, making learning easy and interesting.", 
+                      role: "Google Reviewer" 
+                    },
+                    { 
+                      name: "Aruna Pawar", 
+                      text: "The best class in Panchvati is this class, because of the faculty and staff. They not only teach, they teach how to implement that in our daily life. They also make trips for students' refreshment. If you want enjoyment with study, then this class is perfect for you!", 
+                      role: "Google Reviewer" 
+                    },
+                    { 
+                      name: "Pruthvi", 
+                      text: "Arunav class is very friendly and supportive. Everyone helps each other in studies and activities. The teachers explain topics clearly and make learning interesting. I feel happy and comfortable in my class.", 
+                      role: "Google Reviewer" 
+                    }
                   ].map((testimonial, i) => (
                     <div key={i} className="flex-[0_0_100%] min-w-0 pl-4">
                       <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl shadow-gray-200/50 border border-gray-100 text-center relative">
@@ -816,13 +880,35 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex justify-center gap-2 mt-8">
-                 {[0,1,2].map(i => (
+                 {[0,1,2,3].map(i => (
                     <button 
                       key={i} 
                       onClick={() => emblaApi?.scrollTo(i)} 
                       className={`w-3 h-3 rounded-full transition-colors ${activeTestimonial === i ? 'bg-secondary' : 'bg-gray-300'}`}
                     />
                  ))}
+              </div>
+
+              {/* Google Review Quick Highlights */}
+              <div className="mt-16 border-t border-gray-100 pt-12">
+                <h4 className="text-center text-xs font-bold text-muted-foreground uppercase tracking-widest mb-8">Google Review Highlights</h4>
+                <div className="grid md:grid-cols-3 gap-6">
+                  {[
+                    "Good teaching and experienced staff, explanation method is too good. 👌👌👌",
+                    "Highly educated teachers, good ambience, personal assistance.",
+                    "Professionalism leads to excellence and is the key quality of this coaching."
+                  ].map((highlight, idx) => (
+                    <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                      <div className="flex gap-1 text-yellow-500 mb-3">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="w-4.5 h-4.5 fill-current" />
+                        ))}
+                      </div>
+                      <p className="text-sm text-primary/80 font-medium italic leading-relaxed">"{highlight}"</p>
+                      <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-4">Verified Google Review</div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -893,7 +979,7 @@ export default function Home() {
                 <Accordion type="single" collapsible className="w-full space-y-4">
                   {[
                     { q: "What are the batch timings?", a: "We offer both morning and evening batches to suit school/college timings. Specific batch timings are provided during enrollment." },
-                    { q: "Is transportation facility available?", a: "We do not provide transportation, but our institute is centrally located near Ashok Stambh and easily accessible by public transport." },
+                    { q: "Is transportation facility available?", a: "We do not provide transportation, but our classes are located in Hirawadi, Panchvati and are easily accessible by public transport." },
                     { q: "Do you provide printed study material?", a: "Yes, comprehensive printed study material, notes, and question banks are provided to all enrolled students." },
                     { q: "How is the performance tracked?", a: "We conduct weekly tests and provide detailed performance analytics to parents via our student portal/app." },
                     { q: "Are demo classes available?", a: "Yes, we offer up to 2 days of free demo classes for students to experience our teaching methodology." }
@@ -923,7 +1009,7 @@ export default function Home() {
                     {demoSubmitted ? (
                       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-10">
                         <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5 relative">
-                          <CheckCircle2 className="w-10 h-10 text-green-600" />
+                          <CheckCircle className="w-10 h-10 text-green-600" />
                           <motion.div animate={{ rotate: 180, scale: [1, 1.2, 1] }} transition={{ duration: 1 }} className="absolute -top-2 -right-2">
                              <Sparkles className="w-6 h-6 text-green-400" />
                           </motion.div>
@@ -950,7 +1036,7 @@ export default function Home() {
                               <Input
                                 value={demoPhone}
                                 onChange={e => { setDemoPhone(handlePhoneInput(e.target.value)); setDemoPhoneError(""); }}
-                                placeholder="e.g. 9876543210"
+                                placeholder=""
                                 inputMode="numeric"
                                 maxLength={10}
                                 className={`rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white ${demoPhoneError ? "border-red-400 focus-visible:ring-red-300" : ""}`}
@@ -960,16 +1046,16 @@ export default function Home() {
                             </div>
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-primary">Standard</label>
-                              <Select>
+                              <Select onValueChange={setDemoStandard} value={demoStandard}>
                                 <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white">
                                   <SelectValue placeholder="Select class" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="8">8th Standard</SelectItem>
-                                  <SelectItem value="9">9th Standard</SelectItem>
-                                  <SelectItem value="10">10th Standard</SelectItem>
-                                  <SelectItem value="11">11th Science</SelectItem>
-                                  <SelectItem value="12">12th Science</SelectItem>
+                                  <SelectItem value="8th Standard">8th Standard</SelectItem>
+                                  <SelectItem value="9th Standard">9th Standard</SelectItem>
+                                  <SelectItem value="10th Standard">10th Standard</SelectItem>
+                                  <SelectItem value="11th Science">11th Science</SelectItem>
+                                  <SelectItem value="12th Science">12th Science</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
@@ -988,7 +1074,7 @@ export default function Home() {
                     {inquirySubmitted ? (
                       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-10">
                         <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-5 relative">
-                          <CheckCircle2 className="w-10 h-10 text-blue-600" />
+                          <CheckCircle className="w-10 h-10 text-blue-600" />
                           <motion.div animate={{ rotate: -180, scale: [1, 1.2, 1] }} transition={{ duration: 1 }} className="absolute -top-2 -right-2">
                              <Sparkles className="w-6 h-6 text-blue-400" />
                           </motion.div>
@@ -1014,7 +1100,7 @@ export default function Home() {
                               <Input
                                 value={inquiryPhone}
                                 onChange={e => { setInquiryPhone(handlePhoneInput(e.target.value)); setInquiryPhoneError(""); }}
-                                placeholder="e.g. 9876543210"
+                                placeholder=""
                                 inputMode="numeric"
                                 maxLength={10}
                                 className={`rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white ${inquiryPhoneError ? "border-red-400 focus-visible:ring-red-300" : ""}`}
@@ -1023,28 +1109,28 @@ export default function Home() {
                               {inquiryPhoneError && <p className="text-xs text-red-500 mt-1">{inquiryPhoneError}</p>}
                             </div>
                           </div>
-                          <div className="space-y-2">
+                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Email Address</label>
-                            <Input type="email" placeholder="Your email" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" />
+                            <Input type="email" value={inquiryEmail} onChange={e => setInquiryEmail(e.target.value)} placeholder="Your email" className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white" />
                           </div>
                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Interested Course</label>
-                            <Select>
+                            <Select onValueChange={setInquiryCourse} value={inquiryCourse}>
                               <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-gray-200 focus:bg-white">
                                 <SelectValue placeholder="Select course" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="foundation">Foundation (8th-10th)</SelectItem>
-                                <SelectItem value="boards">11th-12th Boards</SelectItem>
-                                <SelectItem value="jee">JEE Preparation</SelectItem>
-                                <SelectItem value="neet">NEET Preparation</SelectItem>
-                                <SelectItem value="cet">MHT-CET</SelectItem>
+                                <SelectItem value="Foundation Board (5th-10th)">Foundation Board (5th-10th)</SelectItem>
+                                <SelectItem value="Integrated 11th & 12th Board">Integrated 11th & 12th Board</SelectItem>
+                                <SelectItem value="JEE Preparation">JEE Preparation</SelectItem>
+                                <SelectItem value="NEET Preparation">NEET Preparation</SelectItem>
+                                <SelectItem value="MHT-CET">MHT-CET</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
                             <label className="text-sm font-semibold text-primary">Message</label>
-                            <Textarea placeholder="How can we help?" className="rounded-xl min-h-[100px] bg-slate-50 border-gray-200 focus:bg-white resize-none" />
+                            <Textarea value={inquiryMessage} onChange={e => setInquiryMessage(e.target.value)} placeholder="How can we help?" className="rounded-xl min-h-[100px] bg-slate-50 border-gray-200 focus:bg-white resize-none" />
                           </div>
 
                           <Button type="submit" className="w-full h-14 rounded-xl text-base font-bold bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 mt-4">
@@ -1067,16 +1153,10 @@ export default function Home() {
             <div className="grid md:grid-cols-4 gap-12 mb-16">
               <div className="col-span-1 md:col-span-1">
                 <a href="#" className="flex items-center gap-2 mb-6 group">
-                  <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center text-white font-display font-bold text-xl group-hover:rotate-12 transition-transform">
-                    P
-                  </div>
-                  <div>
-                    <span className="block font-display font-bold text-xl leading-none text-white">Pawar</span>
-                    <span className="block text-[10px] font-bold tracking-widest text-secondary uppercase mt-1">Coaching Classes</span>
-                  </div>
+                  <img src="/logo.png" alt="Arunav Classes" className="h-10 w-auto object-contain bg-white p-1 rounded" />
                 </a>
                 <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                  Providing expert academic guidance and engineering success stories in Nashik since day one.
+                  Providing expert academic guidance, concept clarity, and student-focused coaching in Nashik.
                 </p>
                 <div className="flex items-center gap-4">
                   {[Facebook, Twitter, Instagram, Youtube].map((Icon, i) => (
@@ -1115,15 +1195,15 @@ export default function Home() {
                 <ul className="space-y-4 text-slate-400 text-sm">
                   <li className="flex items-start gap-3">
                     <MapPin className="w-5 h-5 text-secondary flex-shrink-0" />
-                    <span>Near Ashok Stambh, Nashik, Maharashtra, India - 422001</span>
+                    <span>1st Floor, Om Sai Sakshi Bunglow, near Rohini Saree Center, Gunjal Baba Nagar, Hirawadi, Nashik, Maharashtra 422003</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <Phone className="w-5 h-5 text-secondary flex-shrink-0" />
-                    <span>+91 98765 43210</span>
+                    <span>+91 79721 78566</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <Mail className="w-5 h-5 text-secondary flex-shrink-0" />
-                    <span>info@pawarcoaching.com</span>
+                    <span>info@arunavclasses.com</span>
                   </li>
                 </ul>
               </div>
@@ -1131,7 +1211,7 @@ export default function Home() {
             
             <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
               <p className="text-slate-500 text-sm">
-                &copy; {new Date().getFullYear()} Pawar Coaching Classes. All Rights Reserved.
+                &copy; {new Date().getFullYear()} Arunav Classes. All Rights Reserved.
               </p>
               <div className="flex gap-6 text-sm text-slate-500">
                 <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>

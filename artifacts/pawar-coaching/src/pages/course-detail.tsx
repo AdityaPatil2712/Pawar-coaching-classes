@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useParams } from "wouter";
 import {
-  ArrowLeft, BookOpen, GraduationCap, Target, CheckCircle2,
+  ArrowLeft, BookOpen, GraduationCap, Target, CheckCircle,
   Clock, Users, Trophy, Medal, ChevronRight, Phone, Mail,
   CalendarDays, Layers, Atom, FlaskConical, Calculator, Dna,
   BookMarked, Star, ArrowRight, TrendingUp, Brain, Zap
@@ -38,15 +38,15 @@ const courseData: Record<string, {
   foundation: {
     slug: "foundation",
     title: "Foundation Board Program",
-    subtitle: "Class 8th, 9th & 10th",
+    subtitle: "Class 5th to 10th",
     tagline: "Build an unshakeable academic base — master concepts before the pressure begins.",
     color: "from-blue-600 to-indigo-700",
     accentColor: "blue",
     icon: <BookOpen className="w-10 h-10 text-white" />,
     overview:
-      "The Foundation Board Program is designed to give students from Class 8th to 10th a rock-solid conceptual base across all major subjects. We follow both State Board and CBSE curricula, ensuring every student is exam-ready and confident. Our approach blends clarity of concepts, regular revision, and structured assessment so that no student is left behind.",
+      "The Foundation Board Program is designed to give students from Class 5th to 10th a rock-solid conceptual base across all major subjects. We follow both State Board and CBSE curricula, ensuring every student is exam-ready and confident. Our approach blends clarity of concepts, regular revision, and structured assessment so that no student is left behind.",
     highlights: [
-      { label: "Classes", value: "8th, 9th & 10th" },
+      { label: "Classes", value: "5th to 10th" },
       { label: "Boards Covered", value: "State Board & CBSE" },
       { label: "Batch Size", value: "Max 30 Students" },
       { label: "Duration", value: "Academic Year" },
@@ -98,7 +98,7 @@ const courseData: Record<string, {
   },
   "higher-secondary": {
     slug: "higher-secondary",
-    title: "Higher Secondary Program",
+    title: "Integrated 11th and 12th Batch",
     subtitle: "Class 11th & 12th Science",
     tagline: "Conquer your boards and lay the groundwork for elite entrance exams.",
     color: "from-indigo-600 to-violet-700",
@@ -220,6 +220,8 @@ const courseData: Record<string, {
   }
 };
 
+const WEB3FORMS_ACCESS_KEY = "0cec8208-4200-4ba8-9195-9cf0b76073aa"; // Replace with your actual Web3Forms Access Key (e.g. from web3forms.com)
+
 export default function CoursePage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug ?? "foundation";
@@ -228,6 +230,8 @@ export default function CoursePage() {
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [batch, setBatch] = useState("");
 
   if (!course) {
     return (
@@ -240,9 +244,39 @@ export default function CoursePage() {
     );
   }
 
-  const handleEnroll = (e: React.FormEvent) => {
+  const handleEnroll = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
+
+    // Submit to Web3Forms
+    try {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `New Enrollment Request for ${course.title} - Arunav Classes`,
+          from_name: "Arunav Classes Website",
+          to_email: "adityapatil27122003@gmail.com",
+          name: name,
+          phone: phone,
+          email: email || "Not provided",
+          course: course.title,
+          preferred_batch: batch || "Not selected"
+        })
+      });
+    } catch (err) {
+      console.error("Web3Forms submission failed:", err);
+    }
+
+    // Trigger WhatsApp Click-To-Chat
+    const whatsappNumber = "8530745215";
+    const message = `Hello Arunav Classes, I would like to enroll in the ${course.title} program.\n\n*Details*:\n- Name: ${name}\n- Phone: ${phone}\n- Email: ${email || "Not provided"}\n- Preferred Batch: ${batch || "Not selected"}`;
+    window.open(`https://api.whatsapp.com/send?phone=91${whatsappNumber}&text=${encodeURIComponent(message)}`, "_blank");
+
     setSubmitted(true);
   };
 
@@ -261,8 +295,7 @@ export default function CoursePage() {
           </Link>
           <div className="h-6 w-px bg-gray-200" />
           <a href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm">P</div>
-            <span className="font-bold text-primary text-sm hidden sm:block">Pawar Coaching Classes</span>
+            <img src="/logo.png" alt="Arunav Classes" className="h-8 w-auto object-contain" />
           </a>
         </div>
       </header>
@@ -334,7 +367,7 @@ export default function CoursePage() {
                 {course.outcomes.map((o, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4 text-green-600" />
+                      <CheckCircle className="w-4 h-4 text-green-600" />
                     </div>
                     <span className="text-primary/80 font-medium">{o}</span>
                   </div>
@@ -456,7 +489,7 @@ export default function CoursePage() {
             {submitted ? (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-green-50 border-2 border-green-200 rounded-3xl p-12 text-center">
                 <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
-                  <CheckCircle2 className="w-10 h-10 text-green-600" />
+                  <CheckCircle className="w-10 h-10 text-green-600" />
                 </div>
                 <h3 className="text-2xl font-bold text-green-800 mb-3">Enrollment Inquiry Received!</h3>
                 <p className="text-green-700 mb-2">Thank you, <strong>{name}</strong>! Your enrollment request for <strong>{course.title}</strong> has been submitted.</p>
@@ -483,15 +516,15 @@ export default function CoursePage() {
                   <div className="grid grid-cols-2 gap-5">
                     <div className="space-y-2">
                       <label className="text-sm font-semibold text-primary">Email Address</label>
-                      <Input type="email" placeholder="Email (optional)" className="rounded-xl h-12 bg-white" />
+                      <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email (optional)" className="rounded-xl h-12 bg-white" />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-semibold text-primary">Preferred Batch</label>
-                      <Select>
+                      <Select onValueChange={setBatch} value={batch}>
                         <SelectTrigger className="rounded-xl h-12 bg-white"><SelectValue placeholder="Select batch" /></SelectTrigger>
                         <SelectContent>
                           {course.batches.map((b, i) => (
-                            <SelectItem key={i} value={`batch-${i}`}>{b.time}</SelectItem>
+                            <SelectItem key={i} value={b.time}>{b.time}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -516,14 +549,13 @@ export default function CoursePage() {
       <footer className="bg-slate-950 py-10 border-t border-white/10">
         <div className="container mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-white font-bold">P</div>
-            <span className="text-white font-bold">Pawar Coaching Classes</span>
+            <img src="/logo.png" alt="Arunav Classes" className="h-8 w-auto object-contain bg-white p-1 rounded" />
           </div>
           <div className="flex items-center justify-center gap-6 text-slate-400 text-sm mb-4">
-            <div className="flex items-center gap-2"><Phone className="w-4 h-4 text-secondary" /><span>+91 98765 43210</span></div>
-            <div className="flex items-center gap-2"><Mail className="w-4 h-4 text-secondary" /><span>info@pawarcoaching.com</span></div>
+            <div className="flex items-center gap-2"><Phone className="w-4 h-4 text-secondary" /><span>+91 79721 78566</span></div>
+            <div className="flex items-center gap-2"><Mail className="w-4 h-4 text-secondary" /><span>info@arunavclasses.com</span></div>
           </div>
-          <p className="text-slate-500 text-sm">&copy; {new Date().getFullYear()} Pawar Coaching Classes. All Rights Reserved.</p>
+          <p className="text-slate-500 text-sm">&copy; {new Date().getFullYear()} Arunav Classes. All Rights Reserved.</p>
         </div>
       </footer>
     </div>
